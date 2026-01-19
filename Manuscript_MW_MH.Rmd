@@ -834,7 +834,7 @@ Vulnerable_Plot
 ggarrange(Endangered_Plot, Vulnerable_Plot, common.legend = TRUE, ncol = 1, labels = c("A", "B"), heights = c(0.4, 0.6), legend = "right")
 ```
 
-
+ # filter out pygmy devilray and Grey Petrel
 ```{r}
 NTI_SPRAT %>% 
   filter(`EPBC Threat Status` != "NA",
@@ -918,9 +918,10 @@ labs(y= expression("Cumulative non-target interactions ("*year^{-1}* ")"))
 # Migratory organisms
 
 ```{r fig.height=9, fig.width=9}
-NTI_SPRAT %>% 
+Migratory_Plot <- NTI_SPRAT %>% 
   filter(Year>2017 & Year<2025,
-         Listing_summary %in% c("Migratory")) |> 
+         Listing_summary %in% c("Migratory"),
+         !Common_name %in% c("Pygmy Devilray", "Grey Petrel")) |> 
   group_by(Common_name, Year, Fishery, Listing_summary) %>% 
   summarise("Total"= sum(Individuals)) %>% 
 ggplot(aes(x = Year, y=Total, fill = Fishery))+
@@ -928,11 +929,14 @@ ggplot(aes(x = Year, y=Total, fill = Fishery))+
   theme_bw()+
   scale_fill_manual(values = fishery_cols)+
   facet_wrap(~Common_name, scales = "free_y", ncol = 3)+
-  theme(        panel.grid.major.x = element_blank())+
-labs(y= expression(" Cumulative non-target interactions ("*year^{-1}* ")"))+
+  theme(        panel.grid.major.x = element_blank(),
+                panel.grid.minor.x = element_blank())+
+labs(y= expression("Cumulative non-target interactions ("*year^{-1}* ")"))+
   scale_x_continuous(
     breaks = seq(2012, 2026, by = 2),   # set breaks to go by 2 years
     labels = seq(2012, 2026, by = 2))
+
+Migratory_Plot
 ```
 
 ```{r}
