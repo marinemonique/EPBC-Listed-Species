@@ -794,8 +794,6 @@ Order_EPBC <- NTI_SPRAT %>%
   group_by(Common_name) %>% 
   summarise("Total"= sum(Individuals)) |> arrange(desc(Total)) |> 
   pull(Common_name)
-
-
 ```
 
 ```{r}
@@ -858,11 +856,12 @@ ggplot(aes(x = Year, y=Total, fill = Fishery))+
   geom_col()+
   theme_bw()+
   scale_fill_manual(values = fishery_cols)+
-  facet_wrap(~Common_name, scales = "free_y", ncol = 2)+
-  theme(
-    axis.text.x = element_text(angle = 45, vjust =1, hjust =1),
-        panel.grid.major.x = element_blank())+
-labs(y= expression(" Cumulative non-target interactions ("*year^{-1}* ")"))
+  facet_wrap(~Common_name, scales = "free_y", ncol = 3)+
+  theme(        panel.grid.major.x = element_blank())+
+labs(y= expression(" Cumulative non-target interactions ("*year^{-1}* ")"))+
+  scale_x_continuous(
+    breaks = seq(2012, 2026, by = 2),   # set breaks to go by 2 years
+    labels = seq(2012, 2026, by = 2))
 ```
 
 ```{r}
@@ -1186,6 +1185,23 @@ Consistently, the seasnakes aren't identified, particularly in the NPF
 NPF has a lot of groups of organisms that aren't well identified (Turtles, sea horses, seasnakes, sawfish)
 
 
+# Shortfin Mako
+```{r}
+NTI_SPRAT |> 
+  filter(Common_name == "Shortfin Mako") |> 
+  group_by(Fishery, Year, Common_name) |> 
+  summarise(
+    total = sum(Individuals)
+  ) |> 
+  ggplot(aes(x=Year, y=total, fill = Fishery))+
+  geom_col()+
+  theme_classic()+
+  scale_fill_manual(values = fishery_cols)+
+  scale_x_continuous(
+    breaks = seq(2018, 2025, by = 2),   # set breaks to go by 2 years
+    labels = seq(2018, 2025, by = 2))+
+  labs(y= "Non-Target Interactions")
+```
 
 
  - Perhaps if the animals are dead, we could take the time to actually identify them? 
