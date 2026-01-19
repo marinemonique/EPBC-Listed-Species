@@ -1126,22 +1126,67 @@ Order them into a logical flow
 # Unidentified Organisms
 
 ```{r}
-NTI_SPRAT_clean %>% 
-  filter(Species %in% c("Unidentified_Sawfish", "Unidentified_Turtles", "Unidentified_Seals", "Unidentified_Sharks", "Unidentified_Whales", "Unidentified_Petrels_Prions_Shearwaters", "Unidentified_Dolphin", "Unidentified_Birds", "Unidentified_Seasnakes")) %>% 
+NTI_SPRAT |> 
+  filter(`Scientific Name` == "NA") |> 
+  group_by(Common_name) |> 
+  summarise(n =n())
+```
+
+```{r}
+NTI_SPRAT %>% 
+  filter(Common_name %in% c("Unidentified Sawfish", "Unidentified Turtles", "Unidentified Seals and Sea lions",
+                            #"Unidentified Shark", exclude because only one
+                            "Unidentified Whales", "Unidentified_Birds", "Unidentified Dolphin", "Unidentified Seasnakes", "Unidentified Seahorse or Pipefish")) %>% 
   group_by(Common_name, Year, Fishery) %>% 
   summarise(sum_total = sum(Individuals)) %>%
   filter(Year > 2017) |> 
   ggplot(aes(x=Year, y=sum_total, fill = Fishery))+
 geom_col()+
   theme_classic()+
-  labs(y= "Total Non-Target Interactions 2018-2024")+
+  labs(y= "Non-Target Interactions")+
   facet_wrap(~Common_name, scales = "free_y", ncol=3, axes = "all")+
   #theme(legend.position = "none")+
   scale_fill_manual(values = fishery_cols)+
   scale_x_continuous(
     breaks = seq(2018, 2025, by = 2),   # set breaks to go by 2 years
     labels = seq(2018, 2025, by = 2))
+
+NTI_SPRAT %>% 
+  filter(Common_name %in% c("Unidentified Sawfish", "Unidentified Turtles", "Unidentified Seals and Sea lions",
+                            #"Unidentified Shark", exclude because only one
+                            "Unidentified Whales", "Unidentified_Birds", "Unidentified Dolphin", "Unidentified Seasnakes", "Unidentified Seahorse or Pipefish")) %>% 
+  group_by(Common_name, Year, Fishery) %>% 
+  summarise(sum_total = sum(Individuals))
+
+
+NTI_SPRAT %>% 
+  filter(Common_name %in% c("Unidentified Sawfish", "Unidentified Turtles", "Unidentified Seals and Sea lions",
+                            #"Unidentified Shark", exclude because only one
+                            "Unidentified Whales", "Unidentified_Birds", "Unidentified Dolphin", "Unidentified Seasnakes", "Unidentified Seahorse or Pipefish")) %>% 
+  group_by(Common_name, Year, Fishery) %>% 
+  summarise(sum_total = sum(Individuals)) |> 
+  ggplot(aes(x=Fishery, y=sum_total, fill = Common_name))+
+  geom_col()+
+  theme_classic()+
+  facet_wrap(~Year)
+
+NTI_SPRAT %>% 
+  filter(Common_name %in% c("Unidentified Sawfish", "Unidentified Turtles", "Unidentified Seals and Sea lions",
+                            #"Unidentified Shark", exclude because only one
+                            "Unidentified Whales", "Unidentified_Birds", "Unidentified Dolphin", "Unidentified Seasnakes", "Unidentified Seahorse or Pipefish")) %>% 
+  group_by(Common_name, Year, Fishery) %>% 
+  summarise(sum_total = sum(Individuals)) |> 
+  ggplot(aes(x=Year, y=sum_total))+
+  geom_col()+
+  theme_classic()+
+  facet_grid(Common_name~Fishery, scale = "free_y" )
 ```
+Consistently, the seasnakes aren't identified, particularly in the NPF
+
+NPF has a lot of groups of organisms that aren't well identified (Turtles, sea horses, seasnakes, sawfish)
+
+
+
 
  - Perhaps if the animals are dead, we could take the time to actually identify them? 
 
