@@ -212,6 +212,7 @@ fishery_cols_ss <- c(
   ETBF   = "deepskyblue4",
   "NPF (excl. Seasnakes)"    = "brown",
   NPF_Seasnake = "brown",
+  NPF = "brown",
   SESSF  = "darkolivegreen3",
   WTBF   = "navy",
   SPF    = "lightpink3",
@@ -227,8 +228,8 @@ fishery_cols_ss <- c(
 Non_Target_Interactions_MWHITE |> 
   distinct(Common_name, Fishery) |> 
   group_by(Fishery) |> 
-  summarise(Species = paste(Common_name, collapse = ", ")) |> # collapse into a single string
-  write.csv(file = "Fishery_Species_MWhite.csv")
+  summarise(Species = paste(Common_name, collapse = ", ")) #|> # collapse into a single string
+  #write.csv(file = "Fishery_Species_MWhite.csv")
 
 Non_Target_Interactions_MWHITE |>
   distinct(Common_name, `Scientific Name` ,Fishery) |>
@@ -310,11 +311,13 @@ Summary
 #   ungroup()
 
 NTI_Summary_table <- NTI_SPRAT |>
-  group_by(Common_name, `Scientific Name`, Listing_summary, Fishery, Year) |>
+  group_by(Year,  Common_name, `Scientific Name`, Listing_summary, Fishery) |>
   summarise(
     Count = sum(Individuals, na.rm = TRUE),
     .groups = "drop_last"
-  ) |>pivot_wider(names_from = Year:Fishery, values_from = Count) 
+  ) |>pivot_wider(names_from = Year, values_from = Count) 
+
+#write.csv(NTI_Summary_table, file = "NTI_Summary_table2.csv")
 ```
 
 Pooled by Species and Year
@@ -396,21 +399,6 @@ NTI_SPRAT_clean <- NTI_SPRAT |>
 
 # Exploratory data analysis and figures
 
-```{r}
-# Proportion of a species caught in a fishery
-
-NTI_SPRAT |>
-  group_by(Common_name, `Scientific Name` , Listing_summary, Fishery) |>
-  summarise(
-    Count = sum(Individuals, na.rm = TRUE),
-    .groups = "drop_last"
-  ) |>
-  mutate(
-    Total = sum(Count),                   # total per Species × Year × Fishery
-    Proportion_Fishery = Count / Total
-  ) |>
-  ungroup()
-```
 
 ```{r}
  # proportion of a species through time
@@ -494,8 +482,6 @@ labs(y= "Non-target interactions")+
 ))
 
 
-
-
 figure_1b <- Non_Target_Interactions_MWHITE %>% 
   filter(Year>2017, Year < 2025) |>
   group_by(Year, Fishery) %>% 
@@ -520,7 +506,7 @@ figure1a <- figure_1 +
   geom_line(data = WO_Seasnake,
             aes(x = Year, y = Total),
             colour = "brown",
-            linetype = 2)
+            linetype = 3)
 
 # figure1a+theme(panel.grid.major.x = element_blank())
 ```
@@ -593,7 +579,7 @@ figure_1 <- Non_Target_Interactions_MWHITE %>%
     aes(
       x = Year,
       y = Total,
-      colour = "NPF (excl.\nseasnakes)"
+      colour = "NPF (excl. Seasnakes)"
     ),
     inherit.aes = FALSE
   ) +
@@ -603,8 +589,8 @@ figure_1 <- Non_Target_Interactions_MWHITE %>%
     aes(
       x = Year,
       y = Total,
-      colour = "NPF (excl.\nseasnakes)",
-      linetype = "NPF (excl.\nseasnakes)"
+      colour = "NPF (excl. Seasnakes)",
+      linetype = "NPF (excl. Seasnakes)"
     ),
     inherit.aes = FALSE
   )
@@ -685,7 +671,7 @@ NTI_SPRAT |>
 ```
 
 ```{r}
-Figure4a <- NTI_SPRAT |> 
+NTI_SPRAT |> 
   filter(Year > 2017, Year <2025) |> 
   group_by(Fishery, Fate) |> 
   summarise(
@@ -701,26 +687,7 @@ Figure4a <- NTI_SPRAT |>
         panel.grid.minor.x = element_blank())
 ```
 
-```{r}
-Figure4b <- NTI_SPRAT |> 
-  group_by(Fishery, Fate) |> 
-  summarise(
-    NTI= sum(Individuals),
-    .groups = "drop_last") |>
-  mutate(Proportion = NTI / sum(NTI)) |>
-  ungroup() |> 
-  ggplot(aes(x=Fishery, y=NTI, fill = Fate))+
-  geom_col()+
-  scale_fill_manual(values = c("greenyellow",  "tomato3", "orange", "steelblue1"))+
-  theme_bw()+
-  labs(y= "Non-target interactions\n(2018-2024)")+
-  theme(panel.grid.major.x = element_blank(),
-        panel.grid.minor.x = element_blank())
-```
 
-```{r}
-Figure2_top <- ggarrange(Figure4b, Figure4a, labels = c("A", "B"), common.legend = TRUE, legend = "right")
-```
 
 
 ```{r}
@@ -753,251 +720,21 @@ NTI_SPRAT |>
 
 
 
-# Fate
-```{r}
-figure_2 <- Non_Target_Interactions_MWHITE |>
-  group_by(Year, Fishery_Seasnake, Fate) %>% 
-  summarise("Total"= sum(Individuals)) %>% 
-ggplot(aes(x = Fishery_Seasnake, y=Total, colour = Fishery_Seasnake))+
-  geom_boxplot()+
-  geom_jitter()+
-  theme_bw()+
-  # scale_y_continuous(breaks = seq(0,16000, by = 2000),
-  #                    labels = seq(0,16000, by = 2000))+
-  scale_colour_manual(values = fishery_cols_ss)+
-  facet_wrap(~Fate, scales = "free_y") +
-labs(y= expression("Non-target interactions (" *Fate^{-1} ~ Year^{-1}* ")"),
-     x= "Fishery")+
-  theme(legend.position = "none",
-        panel.grid.major.x = element_blank(),
-        axis.text.x = element_text(angle = 45, vjust =1, hjust =1))
-figure_2
 
-figure_2b <- Non_Target_Interactions_MWHITE |>
-  filter(Fishery_Seasnake!= "NPF_Seasnake") |> 
-  group_by(Year, Fishery, Fate) %>% 
-  summarise("Total"= sum(Individuals)) %>% 
-ggplot(aes(x = Fishery, y=Total, colour = Fishery))+
-  geom_boxplot()+
-  geom_jitter()+
-  theme_bw()+
-  # scale_y_continuous(breaks = seq(0,16000, by = 2000),
-  #                    labels = seq(0,16000, by = 2000))+
-  scale_colour_manual(values = fishery_cols)+
-  facet_wrap(~Fate, scales = "free_y") +
-labs(y= expression("Non-target interactions (" *Fate^{-1} ~ Year^{-1}* ")"))+
-  theme(legend.position = "none",
-        panel.grid.major.x = element_blank())
-figure_2b
-```
 
-```{r}
-ggarrange(Figure4a, figure_2, ncol=1, heights = c(0.7, 1.2), widths = c(0.7,1.2))
-```
-
-Highest Proportion of Fate
-```{r}
-Non_Target_Interactions_MWHITE |>
-  group_by(Year, Fishery_Seasnake, Fate) |>
-  summarise(Total = sum(Individuals), .groups = "drop_last") |>
-  mutate(Proportion = Total / sum(Total)) |>
-  ungroup() |> 
-  ggplot(aes(x = Fishery_Seasnake, y=Proportion, colour = Fishery_Seasnake))+
-  geom_boxplot(position = "dodge")+
-  geom_jitter()+
-  theme_bw()+
-  # scale_y_continuous(breaks = seq(0,16000, by = 2000),
-  #                    labels = seq(0,16000, by = 2000))+
-  scale_colour_manual(values = fishery_cols_ss)+
-  facet_wrap(~Fate, scales = "free_y") +
-labs(y= expression("Proportion of non-target interactions (" *Fate^{-1} ~ Year^{-1}* ")"),
-     x= "Fishery")+
-  theme(legend.position = "none",
-        panel.grid.major.x = element_blank(),
-        axis.text.x = element_text(angle = 45, vjust =1, hjust =1))
-
-```
-```{r}
-Figure2a <- Non_Target_Interactions_MWHITE |>
-  filter(Year>2017, Year<2025) |> 
-  group_by(Year, Fishery_Seasnake, Fate) |>
-  summarise(Total = sum(Individuals), .groups = "drop_last") |>
-  mutate(Proportion = Total / sum(Total)) |>
-  ungroup() |> 
-  ggplot(aes(x = Year, y=Proportion, colour = Fishery_Seasnake))+
-  geom_point()+
-  geom_line()+
-  theme_bw()+
-  # scale_y_continuous(breaks = seq(0,16000, by = 2000),
-  #                    labels = seq(0,16000, by = 2000))+
-  scale_colour_manual(values = fishery_cols_ss)+
-  facet_wrap(~Fate, ncol =2) +
-labs(y= expression("Proportion (" *fate^{-1} ~ year^{-1}* ")"),
-     x= "Year")+
-  theme(legend.position = "none",
-        panel.grid.major.x = element_blank(),
-        panel.grid.minor.x = element_blank())
-```
-
-```{r}
-Seasnake <- Non_Target_Interactions_MWHITE |> 
-  filter(Fishery_Seasnake == "NPF_Seasnake")
-
-Seasnake_prop <- Non_Target_Interactions_MWHITE |>
-  filter(Fishery_Seasnake == "NPF_Seasnake",
-         Year > 2017, Year < 2025) |>
-  group_by(Year, Fate) |>
-  summarise(Total = sum(Individuals), .groups = "drop_last") |>
-  mutate(Proportion = Total / sum(Total)) |>
-  ungroup()
-
-wo_seasnake_prop <- Non_Target_Interactions_MWHITE |>
-  filter(Fishery_Seasnake == "NPF (excluding Seasnakes)",
-         Year > 2017, Year < 2025) |>
-  group_by(Year, Fate) |>
-  summarise(Total = sum(Individuals), .groups = "drop_last") |>
-  mutate(Proportion = Total / sum(Total)) |>
-  ungroup()
-```
-
-```{r}
-Figure2a <- Non_Target_Interactions_MWHITE |>
-  filter(Year > 2017, Year < 2025) |> 
-  group_by(Year, Fishery, Fate) |>
-  summarise(Total = sum(Individuals), .groups = "drop_last") |>
-  mutate(Proportion = Total / sum(Total)) |>
-  ungroup() |> 
-  ggplot(aes(x = Year, 
-             y = Proportion, 
-             colour = Fishery,
-             linetype = Fishery)) +
-  geom_point() +
-  geom_line() +
-  theme_bw() +
-  scale_colour_manual(values = fishery_cols) +
-  scale_linetype_manual(values = c(
-    "solid", "solid", "solid", "solid", 
-    "solid",# for first brown
-    "dashed",
-    "solid",
-    "solid",
-    "solid"
-  )) +
-  facet_wrap(~Fate, ncol = 2) +
-  labs(
-    y = expression("Proportion (" * fate^{-1} ~ year^{-1} * ")"),
-    x = "Year",
-    colour = "Fishery",      # same legend title
-    linetype = "Fishery"     # same legend title
-  ) +
-  guides(
-    colour = guide_legend(order = 1),
-    linetype = guide_legend(order = 1)
-  ) +
-  theme(
-    panel.grid.major.x = element_blank(),
-    panel.grid.minor.x = element_blank()
-  )+ geom_line(
-    data = wo_seasnake_prop,
-    aes(
-      x = Year,
-      y = Proportion,
-      colour = "NPF (excluding seasnakes)",
-      linetype = "NPF (excluding seasnakes)"
-    ),
-    inherit.aes = FALSE
-  ) +
-  geom_point(
-    data = wo_seasnake_prop,
-    aes(
-      x = Year,
-      y = Proportion,
-      colour = "NPF (excluding seasnakes)"
-    ),
-    inherit.aes = FALSE
-  )
-```
-
-```{r}
-ggarrange(Figure2_top, Figure2a, labels = c("", "C"), ncol =1, heights = c(0.8, 1.2))
-```
 
 
 # Vulnerable, Endangered and Critically Endangered Interactions per year
-```{r}
-NTI_SPRAT %>% 
-  filter(`EPBC Threat Status` != "NA",
-         Year>2017) |> 
-  group_by(Year, Fishery, `EPBC Threat Status`) %>% 
-  summarise("Total"= sum(Individuals)) %>% 
-ggplot(aes(x = Year, y=Total, colour = Fishery))+
-  geom_point()+
-  geom_line()+
-  scale_y_continuous(breaks = seq(0,250, by = 50),
-                     labels = seq(0,250, by = 50))+
-  scale_x_continuous(
-    breaks = seq(2012, 2026, by = 2),   # set breaks to go by 2 years
-    labels = seq(2012, 2026, by = 2))+
-  theme_bw()+
-  scale_colour_manual(values = fishery_cols)+
-  facet_wrap(~`EPBC Threat Status`)+
-labs(y= "Non-Target Interactions")
-```
 
-Fatal non-target interactions with EPBC listed species
-
-```{r}
-NTI_SPRAT %>% 
-  filter(`EPBC Threat Status` != "NA",
-         Year>2017,
-         Fate == "Dead") |> 
-  group_by(Year, Fishery, `EPBC Threat Status`) %>% 
-  summarise("Total"= sum(Individuals)) %>% 
-ggplot(aes(x = Year, y=Total, colour = `EPBC Threat Status`))+
-  geom_point()+
-  geom_line()+
-  scale_y_continuous(breaks = seq(0,50, by = 10),
-                     labels = seq(0,50, by = 10))+
-  scale_x_continuous(
-    breaks = seq(2012, 2026, by = 2),   # set breaks to go by 2 years
-    labels = seq(2012, 2026, by = 2))+
-  theme_bw()+
-  #scale_colour_manual(values = c("deepskyblue4", "brown", "#B28000","pink", "navy"))+
-  facet_wrap(~Fishery, ncol =1)+
-labs(y= "Fatal non-target interactions per fishery")
-```
-
-```{r}
-Figure3b <- NTI_SPRAT %>% 
-  filter(`EPBC Threat Status` != "NA",
-         Year>2017,
-         Year<2025,
-         Fate == "Dead") |> 
-  group_by(Year, Fishery, `EPBC Threat Status`) %>% 
-  summarise("Total"= sum(Individuals)) %>% 
-ggplot(aes(x = Year, y=Total, fill = Fishery, group = `EPBC Threat Status`))+
-  geom_col()+
-  scale_x_continuous(
-    breaks = seq(2012, 2026, by = 2),   # set breaks to go by 2 years
-    labels = seq(2012, 2026, by = 2))+
-  theme_bw()+
-  scale_fill_manual(values = fishery_cols)+
-  facet_wrap(~`EPBC Threat Status`, ncol =1, scale = "free_y")+
-labs(y= "Fatal non-target interactions")+
-  theme(panel.grid.major.x = element_blank(),
-        panel.grid.minor.x = element_blank())
-
-Figure3b
-```
 
 ```{r}
 Figure3c <- NTI_SPRAT %>% 
-  filter(`EPBC Threat Status` != "NA",
+  filter(Listing_summary != "NA",
          Year>2017,
          Year<2025) |> 
-  group_by(Year, Fishery, `EPBC Threat Status`) %>% 
+  group_by(Year, Fishery, Listing_summary) %>% 
   summarise("Total"= sum(Individuals)) %>% 
-ggplot(aes(x = Year, y=Total, fill = Fishery, group = `EPBC Threat Status`))+
+ggplot(aes(x = Year, y=Total, fill = Fishery, group = Listing_summary))+
   geom_col()+
   #geom_line()+
   # scale_y_continuous(breaks = seq(0,1500, by = 10),
@@ -1007,11 +744,18 @@ ggplot(aes(x = Year, y=Total, fill = Fishery, group = `EPBC Threat Status`))+
     labels = seq(2012, 2026, by = 2))+
   theme_bw()+
   scale_fill_manual(values = fishery_cols)+
-  facet_wrap(~`EPBC Threat Status`, ncol =1, scale = "free_y")+
+  facet_wrap(~Listing_summary, ncol =1, scale = "free_y")+
 labs(y= "Non-target interactions")+
   theme(panel.grid.major.x = element_blank(),
         panel.grid.minor.x = element_blank())
 Figure3c
+```
+This figure but reformat the legend in figure_1
+Figure 3c shows why in the next figure we only focus on endangered and vulnerable species,
+
+Going to reorder so migratory is below vulnerable in this plot.
+```{r}
+ggarrange(figure_1, Figure3c, labels = c("A", "B"), ncol =1)
 ```
 
 ```{r}
