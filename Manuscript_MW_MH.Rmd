@@ -436,7 +436,7 @@ Australian fur seal, 79% mortality, Scalloped hammerhead had 100% mortality (n=3
 WO_Seasnake <- Non_Target_Interactions_MWHITE |> filter(Fishery_Seasnake == "NPF (excl. Seasnakes)", Year>2017) |> group_by(Year) %>% 
   summarise("Total"= sum(Individuals))
 
-figure_1 <- Non_Target_Interactions_MWHITE %>%
+figure_1a <- Non_Target_Interactions_MWHITE %>%
   filter(Year>2017) |> 
   group_by(Year, Fishery) %>% 
   summarise("Total"= sum(Individuals)) %>% 
@@ -499,7 +499,7 @@ labs(y= expression("Non-target interactions (" *Year^{-1}* ")"))+
 
 
 
-figure1a <- figure_1 + 
+figure1a <- figure_1a + 
   geom_point(data = WO_Seasnake,
              aes(x = Year, y = Total),
              colour = "brown") +
@@ -788,12 +788,14 @@ Per year
 
 ```{r}
 Order_EPBC <- NTI_SPRAT %>% 
-  filter(`EPBC Threat Status` != "NA",
+  filter(Listing_summary != "NA",
          Year>2017 & Year<2025,
-         `EPBC Threat Status` %in% c("Vulnerable", "Endangered")) |> 
+         Listing_summary %in% c("Vulnerable", "Endangered", "Migratory")) |> 
   group_by(Common_name) %>% 
   summarise("Total"= sum(Individuals)) |> arrange(desc(Total)) |> 
   pull(Common_name)
+
+
 ```
 
 ```{r}
@@ -865,13 +867,13 @@ labs(y= expression(" Cumulative non-target interactions ("*year^{-1}* ")"))
 
 ```{r}
 NTI_SPRAT %>% 
-  filter(`EPBC Threat Status` != "NA",
+  filter(Listing_summary != "NA",
          Year>2017,
          Fate == "Dead",
-         `EPBC Threat Status` %in% c("Vulnerable", "Endangered")) |> 
-  group_by(Common_name, Year, Fishery, `EPBC Threat Status`) %>% 
+         Listing_summary %in% c("Vulnerable", "Endangered")) |> 
+  group_by(Common_name, Year, Fishery, Listing_summary) %>% 
   summarise("Total"= sum(Individuals)) %>% 
-ggplot(aes(x = Common_name, y=Total, fill = Fishery, group = `EPBC Threat Status`))+
+ggplot(aes(x = Common_name, y=Total, fill = Fishery, group = Listing_summary))+
   geom_col()+
   #geom_line()+
   scale_y_continuous(breaks = seq(0,75, by = 10),
@@ -881,30 +883,13 @@ ggplot(aes(x = Common_name, y=Total, fill = Fishery, group = `EPBC Threat Status
   #   labels = seq(2012, 2026, by = 2))+
   theme_bw()+
   scale_fill_manual(values = fishery_cols)+
-  facet_wrap(~`EPBC Threat Status`, ncol =3, scales = "free_x", space= "free_x")+
+  facet_wrap(~Listing_summary, ncol =3, scales = "free_x", space= "free_x")+
   theme(axis.text.x = element_text(angle = 45, vjust =1, hjust =1),
         panel.grid.major.x = element_blank())+
 labs(y= "Fatal non-target interactions\n
      per EPBC Threat Status")
 ```
 
-Fate of non-target interactions with fisheries
-
-```{r}
-NTI_SPRAT %>% 
-  filter(`EPBC Threat Status` != "NA",
-         Year>2017) |> 
-  group_by(Fishery, Fate,`EPBC Threat Status`) %>% 
-  summarise("Total"= sum(Individuals)) %>% 
-ggplot(aes(x = `EPBC Threat Status`, y=Total, fill = Fishery, group = Fate))+
-  geom_col()+
-  theme_bw()+
-  scale_fill_manual(values = fishery_cols)+
-  facet_wrap(~Fate, scales = "free_y")+
-  theme(axis.text.x = element_text(angle = 45, vjust =1, hjust =1),
-        panel.grid.major.x = element_blank())+
-labs(y= "Fate of interaction\n")
-```
 
 # Turtles
 
