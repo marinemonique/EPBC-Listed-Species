@@ -317,7 +317,7 @@ Summary
 #   ungroup()
 
 NTI_Summary_table <- NTI_SPRAT |>
-  group_by(Year,  Common_name, `Scientific Name`, Listing_summary, Fishery) |>
+  group_by( Common_name, Year, `Scientific Name`, Listing_summary, Fishery) |>
   summarise(
     Count = sum(Individuals, na.rm = TRUE),
     .groups = "drop_last"
