@@ -242,8 +242,8 @@ Non_Target_Interactions_MWHITE |>
 
 ```{r warning=FALSE}
 SPRAT_data <- read_excel("SPRAT_data.xlsx")
-SPRAT_data <- SPRAT_data |> 
-  select(1:16, 32:33)
+# SPRAT_data <- SPRAT_data |> 
+#   select(1:16, 32:33)
 
 SPRAT_data <- SPRAT_data |>
   mutate(
@@ -260,6 +260,10 @@ SPRAT_data <- SPRAT_data |>
   )
 
 NTI_SPRAT <- left_join(Non_Target_Interactions_MWHITE, SPRAT_data, by = "Scientific Name")
+
+NTI_SPRAT <- read_excel("NTI_SPRAT.xlsx")
+
+# write.csv(NTI_SPRAT, file = "NTI_SPRAT.csv")
 ```
 
 Effort Data
@@ -420,111 +424,6 @@ Australian fur seal, 79% mortality, Scalloped hammerhead had 100% mortality (n=3
 WO_Seasnake <- Non_Target_Interactions_MWHITE |> filter(Fishery_Seasnake == "NPF (excl. Seasnakes)", Year>2017) |> group_by(Year) %>% 
   summarise("Total"= sum(Individuals))
 
-figure_1a <- Non_Target_Interactions_MWHITE %>%
-  filter(Year>2017) |> 
-  group_by(Year, Fishery) %>% 
-  summarise("Total"= sum(Individuals)) %>% 
-ggplot(aes(x = Year, y=Total, colour = Fishery))+
-  geom_point()+
-  geom_line()+
-  scale_y_continuous(breaks = seq(0,16000, by = 2000),
-                     labels = seq(0,16000, by = 2000))+
-  scale_x_continuous(
-    breaks = seq(2012, 2026, by = 2),   # set breaks to go by 2 years
-    labels = seq(2012, 2026, by = 2))+
-  theme_bw()+
-  scale_colour_manual(values = fishery_cols)+
-labs(y= "Non-target interactions")+
-  theme(panel.grid.major.x = element_blank(), 
-        panel.grid.minor.x = element_blank())+
-  guides( colour = guide_legend(order = 1), linetype = guide_legend(order = 1)) +geom_point(
-    data = WO_Seasnake,
-    aes(
-      x = Year,
-      y = Total,
-      colour = "NPF (excl. seasnakes)"
-    ),
-    inherit.aes = FALSE
-  ) +
-  geom_line(
-    data = WO_Seasnake,
-    aes(
-      x = Year,
-      y = Total,
-      colour = "NPF (excl. seasnakes)",
-      linetype = "NPF (excl. seasnakes)"
-    ),
-    inherit.aes = FALSE
-  )+
-  scale_linetype_manual(values = c(
-  "solid",
-  "solid",
-  "dashed",
-  "solid",
-  "solid",
-  "solid"
-))
-
-
-figure_1b <- Non_Target_Interactions_MWHITE %>% 
-  filter(Year>2017, Year < 2025) |>
-  group_by(Year, Fishery) %>% 
-  summarise("Total"= sum(Individuals)) %>% 
-ggplot(aes(x = Fishery, y=Total, colour = Fishery))+
-  geom_boxplot()+
-  geom_jitter()+
-  theme_bw()+
-  scale_y_continuous(breaks = seq(0,16000, by = 2000),
-                     labels = seq(0,16000, by = 2000))+
-  scale_colour_manual(values = fishery_cols)+
-labs(y= expression("Non-target interactions (" *Year^{-1}* ")"))+
-  theme(legend.position = "none",
-        panel.grid.major.x = element_blank())
-
-
-
-figure1a <- figure_1a + 
-  geom_point(data = WO_Seasnake,
-             aes(x = Year, y = Total),
-             colour = "brown") +
-  geom_line(data = WO_Seasnake,
-            aes(x = Year, y = Total),
-            colour = "brown",
-            linetype = 3)
-
-# figure1a+theme(panel.grid.major.x = element_blank())
-```
- with all fisheries
-```{r}
-Non_Target_Interactions_MWHITE |> 
-  group_by(Year, Fishery_Seasnake) %>% 
-  summarise(Total = sum(Individuals), .groups = "drop") %>% 
-  ggplot(aes(
-    x = Fishery_Seasnake,
-    y = Total,
-    colour = Fishery_Seasnake
-  )) +
-  geom_boxplot(outlier.shape = NA) +
-  geom_jitter(width = 0.2, alpha = 0.6) +
-  scale_colour_manual(values = fishery_cols, drop = FALSE) +
-  scale_y_continuous(
-    breaks = seq(0, 16000, by = 2000),
-    labels = seq(0, 16000, by = 2000)
-  ) +
-  labs(
-    y = expression("Non-target interactions (" * Year^{-1} * ")"),
-    x = NULL
-  ) +
-  theme_bw() +
-  theme(
-    legend.position = "none",
-    panel.grid.major.x = element_blank()
-  )
-
-```
-
-
-```{r}
 figure_1 <- Non_Target_Interactions_MWHITE %>%
   filter(Year > 2017) |> 
   group_by(Year, Fishery) %>% 
@@ -582,8 +481,6 @@ figure_1 <- Non_Target_Interactions_MWHITE %>%
     colour = guide_legend(ncol = 2, byrow = TRUE),
     linetype = guide_legend(ncol = 2, byrow = TRUE)
   )
-
-
 ```
 
 
@@ -626,10 +523,6 @@ This figure has seasnakes as its own category (not quite sure how to get it in t
 
 # Total non-target interactions with species among fisheries
 
-```{r}
-ggarrange(figure_1b, figure_1, ncol = 2,  labels = c("A", "B"), widths = c(0.7, 1.3))
-```
-
 
 ```{r}
 NTI_SPRAT |> 
@@ -653,15 +546,7 @@ NTI_SPRAT |>
   )
 ```
 
-```{r}
-NTI_SPRAT |> 
-  group_by(Fishery, Fate) |> 
-  summarise(
-    NTI= sum(Individuals),
-    .groups = "drop_last") |>
-  mutate(Proportion = NTI / sum(NTI)) |>
-  ungroup()
-```
+
 
 ```{r}
 NTI_SPRAT |> 
@@ -680,47 +565,28 @@ NTI_SPRAT |>
         panel.grid.minor.x = element_blank())
 ```
 
-
-
-
-```{r}
-mean_per_year <- NTI_SPRAT |> 
-  group_by(Year, Fishery) |> 
-  summarise(sum= sum(Individuals))
-
-mean_per_year |> 
-  group_by(Fishery) |> 
-  summarise(
-    mean = mean(sum),
-    se = sd(sum)/n()^0.5
-    )
-```
-
-```{r}
-NTI_SPRAT |> 
-  group_by(Fate) |> 
-  summarise(
-    prop= sum(Individuals)/109670
-  )
-```
-```{r}
-NTI_SPRAT |> 
-  group_by(Fishery, Fate) |> 
-  summarise(
-    sum= sum(Individuals)
-  )
-```
-
-
-
-
-
-
-
 # Vulnerable, Endangered and Critically Endangered Interactions per year
 
 
 ```{r}
+NTI_SPRAT <- NTI_SPRAT |> 
+  mutate(Listing_summary = factor(
+    Listing_summary,
+      levels = c(
+        "Conservation Dependent",
+        "Critically Endangered",
+        "Endangered",
+        "Vulnerable",
+        "Migratory",
+        "Marine Listed",
+        "Cetacean",
+        "State Listed Endangered",
+        "State Listed Vulnerable",
+        "State Listed Rare",
+        "No Information on SPRAT database"
+      )
+  ))
+
 Figure3c <- NTI_SPRAT %>% 
   filter(Listing_summary != "NA",
          Year>2017,
@@ -737,10 +603,11 @@ ggplot(aes(x = Year, y=Total, fill = Fishery, group = Listing_summary))+
     labels = seq(2012, 2026, by = 2))+
   theme_bw()+
   scale_fill_manual(values = fishery_cols)+
-  facet_wrap(~Listing_summary, ncol =2, scale = "free_y")+
+  facet_wrap(~Listing_summary, ncol =3, scale = "free_y")+
 labs(y= "Non-target interactions")+
   theme(panel.grid.major.x = element_blank(),
-        panel.grid.minor.x = element_blank())+
+        panel.grid.minor.x = element_blank(),
+        legend.position = "right")+
   guides(
     fill = guide_legend(ncol = 2, byrow = TRUE)
   )
@@ -759,6 +626,20 @@ ggarrange(figure_1, Figure3c, labels = c("A", "B"), ncol =1, heights = c(0.8, 1.
 ```
 
 Filter Critically endangered or Endangered species
+
+```{r}
+sp_in_multiple_fishery <- NTI_SPRAT |> 
+  distinct(Common_name, Fishery) |>
+  filter(!Common_name %in% c("Southern Royal Albatross", "Whale Shark", "Australian Sealion")) |> 
+  group_by(Common_name) |> 
+  summarise(
+    n = n()
+  ) |> 
+  filter(n>1) |> 
+  pull(Common_name)
+```
+
+
 ## Endangered
 
 ```{r}
@@ -791,18 +672,6 @@ Southern Righ Whale, Southern Giant Petrel, Grey-headed Albatross
 Vulnerable: Bullers Albatross, Northern Giant Petrel, Sooty Albatross, Sooty Shearwater
 
 ? maybe Sourthern Royal Albatross and maybe Whale shark?
-
-```{r}
-sp_in_multiple_fishery <- NTI_SPRAT |> 
-  distinct(Common_name, Fishery) |>
-  filter(!Common_name %in% c("Southern Royal Albatross", "Whale Shark", "Australian Sealion")) |> 
-  group_by(Common_name) |> 
-  summarise(
-    n = n()
-  ) |> 
-  filter(n>1) |> 
-  pull(Common_name)
-```
 
 
 
@@ -938,31 +807,52 @@ labs(y= expression("Cumulative non-target interactions ("*year^{-1}* ")"))+
 
 Migratory_Plot
 ```
+## Marine Plot
 
 ```{r}
-NTI_SPRAT %>% 
-  filter(Listing_summary != "NA",
-         Year>2017,
-         Fate == "Dead",
-         Listing_summary %in% c("Vulnerable", "Endangered")) |> 
+Marine_Plot <- NTI_SPRAT %>% 
+  filter(Year>2017 & Year<2025,
+         Listing_summary %in% c("Marine Listed")) |> 
   group_by(Common_name, Year, Fishery, Listing_summary) %>% 
   summarise("Total"= sum(Individuals)) %>% 
-ggplot(aes(x = Common_name, y=Total, fill = Fishery, group = Listing_summary))+
+ggplot(aes(x = Year, y=Total, fill = Fishery))+
   geom_col()+
-  #geom_line()+
-  scale_y_continuous(breaks = seq(0,75, by = 10),
-                     labels = seq(0,75, by = 10))+
-  # scale_x_continuous(
-  #   breaks = seq(2012, 2026, by = 2),   # set breaks to go by 2 years
-  #   labels = seq(2012, 2026, by = 2))+
   theme_bw()+
   scale_fill_manual(values = fishery_cols)+
-  facet_wrap(~Listing_summary, ncol =3, scales = "free_x", space= "free_x")+
-  theme(axis.text.x = element_text(angle = 45, vjust =1, hjust =1),
-        panel.grid.major.x = element_blank())+
-labs(y= "Fatal non-target interactions\n
-     per EPBC Threat Status")
+  facet_wrap(~Common_name, scales = "free_y", ncol = 3)+
+  theme(        panel.grid.major.x = element_blank(),
+                panel.grid.minor.x = element_blank())+
+labs(y= expression("Cumulative non-target interactions ("*year^{-1}* ")"))+
+  scale_x_continuous(
+    breaks = seq(2012, 2026, by = 2),   # set breaks to go by 2 years
+    labels = seq(2012, 2026, by = 2))
+
+Marine_Plot
 ```
+
+## Cetacean Plot
+
+```{r}
+Cetacean_Plot <- NTI_SPRAT %>% 
+  filter(Year>2017 & Year<2025,
+         Listing_summary %in% c("Cetacean")) |> 
+  group_by(Common_name, Year, Fishery, Listing_summary) %>% 
+  summarise("Total"= sum(Individuals)) %>% 
+ggplot(aes(x = Year, y=Total, fill = Fishery))+
+  geom_col()+
+  theme_bw()+
+  scale_fill_manual(values = fishery_cols)+
+  facet_wrap(~Common_name, scales = "free_y", ncol = 3)+
+  theme(        panel.grid.major.x = element_blank(),
+                panel.grid.minor.x = element_blank())+
+labs(y= expression("Cumulative non-target interactions ("*year^{-1}* ")"))+
+  scale_x_continuous(
+    breaks = seq(2012, 2026, by = 2),   # set breaks to go by 2 years
+    labels = seq(2012, 2026, by = 2))
+
+Cetacean_Plot
+```
+
 
 
 # Turtles
