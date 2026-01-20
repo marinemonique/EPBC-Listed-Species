@@ -790,7 +790,8 @@ labs(y= expression("Cumulative non-target interactions ("*year^{-1}* ")"))
 Migratory_Plot <- NTI_SPRAT %>% 
   filter(Year>2017 & Year<2025,
          Listing_summary %in% c("Migratory"),
-         !Common_name %in% c("Pygmy Devilray", "Grey Petrel")) |> 
+         #!Common_name %in% c("Pygmy Devilray", "Grey Petrel")
+         ) |> 
   group_by(Common_name, Year, Fishery, Listing_summary) %>% 
   summarise("Total"= sum(Individuals)) %>% 
 ggplot(aes(x = Year, y=Total, fill = Fishery))+
