@@ -13,140 +13,10 @@ library(tidyverse)
 library(ggplot2)
 library(dplyr)
 library(ggpubr)
+library(ggh4x)
 ```
 
 # Import and clean data
-
-```{r, Eastern Longline, include=FALSE}
-# Eastern_Longline <- read_csv("ETBF_2014_2025_MWhite.csv", 
-#     col_types = cols(
-#         ...9 = col_skip(), ...10 = col_skip(), 
-#         ...11 = col_skip()))
-# 
-# Eastern_Longline <- Eastern_Longline[-558, ] %>% 
-#   mutate(Fishery = "ETBF")
-# 
-# Eastern_Longline <- Eastern_Longline %>% 
-#   mutate(
-#     `Released Alive` = ifelse(is.na(`Released Alive`), 0, `Released Alive`),
-#     Dead = ifelse(is.na(Dead), 0, Dead)
-#   ) %>% 
-#   mutate(`Fate Unknown` = Total - (`Released Alive` + Dead))
-# 
-# Eastern_Longline <- pivot_longer(Eastern_Longline, cols = 4:6, names_to = "Fate", values_to = "Individuals")
-# 
-# Eastern_LL_clean <- Eastern_Longline %>% 
-#   select(Group, Species, Year, Fate, Individuals, Fishery)
-```
-
-```{r Northern Trawling Data, include=FALSE}
-# Northern_Trawl <- read_csv("NPF_2014_2025_MWhite.csv", 
-#     col_types = cols(Total = col_integer(), 
-#         `Released Alive` = col_integer(), 
-#         Dead = col_integer(), 
-#         `Release injured` = col_integer(), 
-#         `Fate Unknown` = col_integer(),
-#         ...11 = col_skip())) %>% 
-#   mutate(Fishery = "NPF")
-# 
-# Northern_Trawl <-  Northern_Trawl %>% 
-#   mutate(
-#     `Released Alive` = ifelse(is.na(`Released Alive`), 0, `Released Alive`),
-#     Dead = ifelse(is.na(Dead), 0, Dead),
-#     `Release injured` = ifelse(is.na(`Release injured`), 0, `Release injured`)
-#   ) %>% 
-#   mutate(`Fate Unknown` = Total - (`Released Alive` + Dead + `Release injured`))
-# 
-# Northern_Trawl <- pivot_longer(Northern_Trawl, cols = 4:7, names_to = "Fate", values_to = "Individuals")
-# 
-# Northern_T_clean <- Northern_Trawl %>% 
-#   select(Group, Species, Year, Fate, Individuals, Fishery)
-```
-
-```{r include=FALSE}
-# WTBF_2018_2025_MWHITE <- read_csv("WTBF_2012-2025_MWHITE.csv",
-#       col_types = cols(Total = col_integer(), 
-#         `Released Alive` = col_integer(), 
-#         Dead = col_integer(),
-#         `Fate Unknown` = col_integer())) |> 
-#     mutate(Fishery = "WTBF",
-#            # Replace missing numeric values with zero
-#     across(c(Total, `Released Alive`, Dead, `Fate Unknown`),
-#            ~replace_na(., 0))) |> 
-#   filter(Year  >= 2018)
-# 
-# WTBF_long <-pivot_longer(WTBF_2018_2025_MWHITE, cols = 4:6, names_to = "Fate", values_to = "Individuals")
-# 
-# WTBF_Clean <- WTBF_long %>% 
-#   select(Group, Species, Year, Fate, Individuals, Fishery)  
-```
-
-```{r SESSF, include=FALSE}
-# SESSF_2018_2025_MWHITE <- read_csv("SESSF-2018-2025_MWHITE.csv",
-#                                    col_types = cols(Total = col_integer(), 
-#         `Released Alive` = col_integer(), 
-#         Dead = col_integer(),
-#         `Fate Unknown` = col_integer())) |> 
-#     mutate(Fishery = "SESSF",
-#            # Replace missing numeric values with zero
-#     across(c(Total, `Released Alive`, Dead, `Fate Unknown`, `Release injured`),
-#            ~replace_na(., 0))) |> 
-#   filter(Year  >= 2018)
-# 
-# SESSF_long <- pivot_longer(SESSF_2018_2025_MWHITE, cols = 4:7, names_to = "Fate", values_to = "Individuals")
-# 
-# SESSF_clean <- SESSF_long |> 
-#   select(Group, Species, Year, Fate, Individuals, Fishery)
-```
-
-```{r Torres Strait, include=FALSE}
-# TST_2014_2024_MWhite <- read_csv("TST_2014_2025_MWhite.csv", 
-#   col_types = cols(Total = col_integer(), 
-#         `Released Alive` = col_integer(), 
-#         Dead = col_integer(), 
-#         `Release injured` = col_integer(), 
-#         `Fate Unknown` = col_integer())) |> 
-#     mutate(Fishery = "TST",
-#            # Replace missing numeric values with zero
-#     across(c(Total, `Released Alive`, Dead, `Release injured`, `Fate Unknown`),
-#            ~replace_na(., 0))) |> 
-#   filter(Year  >= 2018)
-# 
-# TST_long <- pivot_longer(TST_2014_2024_MWhite, cols = 4:7, names_to = "Fate", values_to = "Individuals")
-#   
-# TST_clean <- TST_long |>
-#   select(Group, Species, Year, Fate, Individuals, Fishery)
-
-# Other_Fisheries <- read_csv("Other_Fisheries.csv",
-#         col_types = cols(Total = col_integer(),
-#         Alive = col_integer(),
-#         Dead = col_integer(),
-#         Injured = col_integer(),
-#         Unknown = col_integer())) |>
-#     mutate(across(c(Total, Alive, Dead, Unknown, Injured),
-#            ~replace_na(., 0)))
-# 
-# Other_long <- pivot_longer(Other_Fisheries, cols = 6:9, names_to = "Fate", values_to = "Individuals")
-# 
-# 
-# Other_Clean <- Other_long |> 
-#   select(Group, Species, `Scientific Name`,Year, Fate, Individuals, Fishery, Common_name)
-# 
-# combined_clean <- bind_rows(Northern_T_clean, Eastern_LL_clean)
-# 
-# combined_clean <- bind_rows(combined_clean, TST_clean)
-# 
-# combined_clean <- bind_rows(combined_clean, WTBF_Clean)
-# 
-# combined_clean <- bind_rows(combined_clean, SESSF_clean)
-```
-
-```{r echo=FALSE}
- # Combined_NTI |> 
- #  write.csv(file = "Non_Target_Interactions_MWHITE1.csv")
-```
-
-
 
 ```{r echo=FALSE}
 Non_Target_Interactions_MWHITE <- read_excel("Non_Target_Interactions_MWHITE.xlsx")
@@ -262,6 +132,21 @@ Non_Target_Interactions_MWHITE |>
 # NTI_SPRAT <- left_join(Non_Target_Interactions_MWHITE, SPRAT_data, by = "Scientific Name")
 
 NTI_SPRAT <- read_excel("NTI_SPRAT.xlsx")
+NTI_SPRAT <- NTI_SPRAT %>%
+  mutate(
+    Common_name = case_when(
+      Common_name == "Black Browed Albatross" ~ "Black-browed\nAlbatross",
+      Common_name == "Southern Royal Albatross" ~ "Southern Royal\nAlbatross",
+      Common_name == "Wandering Albatross" ~ "Wandering\nAlbatross",
+      Common_name == "Flesh Footed Shearwater" ~ "Flesh-Footed\nShearwater",
+      Common_name ==  "Southern Elephant Seal" ~ "Southern\nElephant Seal",
+      Common_name == "Short Tail Shearwater" ~ "Short Tail\nShearwater",
+      Common_name == "White Chinned Petrel" ~ "White-Chinned\nPetrel",
+      Common_name == "Porbeagle"~ "Porbeagle Shark",
+      TRUE ~ Common_name
+    )
+  )
+
 
 NTI_SPRAT <- NTI_SPRAT |> 
 mutate(
@@ -284,15 +169,6 @@ mutate(
 # write.csv(NTI_SPRAT, file = "NTI_SPRAT.csv")
 ```
 
-Effort Data
-```{r}
-# Effort_data <- read_excel("annual-logbook-effort-data-to-end-2023.xlsx")
-# Effort_data <- Effort_data |> 
-#   rename("Fishery" = "FISHERY",
-#          "Year" = "YEAR")
-```
-
-
 Interactions per Year (pooled fisheries)
 ```{r}
 # NTI_SPRAT |> 
@@ -304,18 +180,6 @@ Interactions per Year (pooled fisheries)
 Summary
 
 ```{r}
-# NTI_Summary <- NTI_SPRAT |>
-#   group_by(Common_name, `Scientific Name`,Listing_summary, Fishery, Year, Fate) |>
-#   summarise(
-#     Count = sum(Individuals, na.rm = TRUE),
-#     .groups = "drop_last"
-#   ) |>
-#   mutate(
-#     Total = sum(Count),                   # total per Species × Year × Fishery
-#     Proportion_fate = Count / Total
-#   ) |>
-#   ungroup()
-
 NTI_Summary_table <- NTI_SPRAT |>
   group_by( Common_name, Year, `Scientific Name`, Listing_summary, Fishery) |>
   summarise(
@@ -367,22 +231,20 @@ figure_1 <- Non_Target_Interactions_MWHITE %>%
   scale_y_continuous(breaks = seq(0, 16000, by = 2000)) +
   scale_x_continuous(breaks = seq(2012, 2026, by = 2)) +
   theme_bw() +
-
   scale_colour_manual(values = fishery_cols_ss) +
-
   scale_linetype_manual(values = c( "solid", "solid",  "solid", "solid", "solid", "solid", "solid", "solid", "solid", "dashed"
   )) +
-
   labs(
     y = "Non-target interactions",
     colour = "Fishery",
     linetype = "Fishery"
   ) +
 
-  theme(
+  theme(title = element_text(size = 8),
+        text = element_text(size = 8),
     panel.grid.major.x = element_blank(),
-    panel.grid.minor.x = element_blank(),
-    # legend.position = "bottom"
+    panel.grid.minor = element_blank(),
+    legend.position = "bottom"
   ) +
 
   geom_point(
@@ -406,9 +268,12 @@ figure_1 <- Non_Target_Interactions_MWHITE %>%
     inherit.aes = FALSE
   )+
   guides(
-    colour = guide_legend(ncol = 2, byrow = TRUE),
-    linetype = guide_legend(ncol = 2, byrow = TRUE)
+    colour = guide_legend(ncol = 5, byrow = TRUE),
+    linetype = guide_legend(ncol = 5, byrow = TRUE)
   )
+
+figure_1
+
 ```
 
 
@@ -490,7 +355,7 @@ NTI_SPRAT |>
 #   scale_fill_manual(values = c("greenyellow",  "tomato3", "orange", "steelblue1"))+
 #   theme_bw()+
 #   theme(panel.grid.major.x = element_blank(),
-#         panel.grid.minor.x = element_blank())
+#         panel.grid.minor = element_blank())
 ```
 
 # Vulnerable, Endangered and Critically Endangered Interactions per year
@@ -537,8 +402,10 @@ ggplot(aes(x = Year, y=Total, fill = Fishery, group = Listing_summary))+
   scale_fill_manual(values = fishery_cols)+
   facet_wrap(~Listing_summary, ncol =2, scale = "free_y")+
 labs(y= "Non-target interactions")+
-  theme(panel.grid.major.x = element_blank(),
-        panel.grid.minor.x = element_blank(),
+  theme(title = element_text(size = 8),
+        text = element_text(size = 8),
+        panel.grid.major.x = element_blank(),
+        panel.grid.minor = element_blank(),
         legend.position = "right")#+
   #guides(
   #   fill = guide_legend(ncol = 2, byrow = TRUE)
@@ -550,7 +417,13 @@ Figure 3c shows why in the next figure we only focus on endangered and vulnerabl
 
 Going to reorder so migratory is below vulnerable in this plot.
 ```{r}
-ggarrange(figure_1, Figure3c, labels = c("A", "B"), ncol =1, heights = c(0.8, 1.5))
+Figure_1_complete <- ggarrange(figure_1, Figure3c, labels = c("A", "B"), ncol =1, heights = c(1, 1.5), common.legend = TRUE)
+
+ggsave(filename = "Figure 1.png",
+       plot =  Figure_1_complete,
+       units = "mm", 
+       height = 101,
+       width = 81)
 ```
 
 ```{r}
@@ -571,31 +444,59 @@ sp_in_multiple_fishery <- NTI_SPRAT |>
   pull(Common_name)
 ```
 
+```{r}
+small_panels <- c(
+  "Unidentified Shark",
+  "Unidentified Whales",
+  "Australian Sealion",
+  "Southern Royal\nAlbatross",
+  "Whale Shark",
+  "Cape Petrel"
+)
+
+# p +
+#   facet_wrap(~ Common_name, scales = "free_y") +
+#   facetted_pos_scales(
+#     y = list(
+#       Common_name %in% small_panels ~
+#         scale_y_continuous(breaks = 2, limits = c(0, 2))
+#     )
+#   )
+
+```
+
 
 ## Endangered
 
 ```{r}
 Endangered_Plot <- NTI_SPRAT %>% 
-  filter(`EPBC Threat Status` != "NA",
-         Year>2017,
+  filter(Year>2017,
          Listing_summary == "Endangered",
          #Common_name != "Australian Sealion",
          Common_name %in% sp_in_multiple_fishery) |> 
-  group_by(Common_name, Year, Fishery, `EPBC Threat Status`) %>% 
+  group_by(Common_name, Year, Fishery) %>% 
   summarise("Total"= sum(Individuals)) %>% 
-ggplot(aes(x = Year, y=Total, fill = Fishery, group = `EPBC Threat Status`))+
+ggplot(aes(x = Year, y=Total, fill = Fishery))+
   geom_col()+
   theme_bw()+
   scale_fill_manual(values = fishery_cols)+
   facet_wrap(~Common_name, ncol =2, scale = "free_y")+
-  theme(axis.title.x = element_blank(),
+  theme(title = element_text(size = 8),
+        text = element_text(size = 8),
+    #axis.title.x = element_blank(),
         panel.grid.major.x = element_blank(),
-        panel.grid.minor.x = element_blank())+
+        panel.grid.minor = element_blank())+
 labs(y= "Cumulative non-target\ninteractions",
      title = "Endangered")+
   scale_x_continuous(
     breaks = seq(2012, 2026, by = 2),   # set breaks to go by 2 years
-    labels = seq(2012, 2026, by = 2))
+    labels = seq(2012, 2026, by = 2))+
+  facetted_pos_scales(
+    y = list(
+      Common_name %in% small_panels ~
+        scale_y_continuous(breaks = c(0, 1), limits = c(0, 2))
+    ))
+
 Endangered_Plot
 ```
 
@@ -610,32 +511,35 @@ Vulnerable: Bullers Albatross, Northern Giant Petrel, Sooty Albatross, Sooty She
 
 ```{r}
 Vulnerable_Plot <- NTI_SPRAT %>% 
-  filter(`EPBC Threat Status` != "NA",
-         Year>2017,
+  filter(Year>2017,
          Listing_summary == "Vulnerable",
          Common_name %in% sp_in_multiple_fishery) |> 
-  group_by(Common_name, Year, Fishery, `EPBC Threat Status`) %>% 
+  group_by(Common_name, Year, Fishery) %>% 
   summarise("Total"= sum(Individuals)) %>% 
-ggplot(aes(x = Year, y=Total, fill = Fishery, group = `EPBC Threat Status`))+
+ggplot(aes(x = Year, y=Total, fill = Fishery))+
   geom_col()+
   theme_bw()+
   scale_fill_manual(values = fishery_cols)+
-  facet_wrap(~Common_name, ncol =2, scale = "free_y")+
-  theme(
+  facet_wrap(~Common_name, ncol =3, scale = "free_y")+
+  theme(title = element_text(size = 8),
+        text = element_text(size = 8),
         panel.grid.major.x = element_blank(),
         panel.grid.minor = element_blank())+
 labs(y= "Cumulative non-target\ninteractions",
      title = "Vulnerable")+
   scale_x_continuous(
     breaks = seq(2012, 2026, by = 2),   # set breaks to go by 2 years
-    labels = seq(2012, 2026, by = 2))
+    labels = seq(2012, 2026, by = 2))+
+   facetted_pos_scales(
+    y = list(
+      Common_name %in% small_panels ~
+        scale_y_continuous(breaks = c(0, 1), limits = c(0, 2))
+    ))
 Vulnerable_Plot
 ```
 
 ```{r}
 ggarrange(Endangered_Plot, Vulnerable_Plot, common.legend = TRUE, ncol = 1, labels = c("A", "B"), heights = c(0.4, 0.6), legend = "right")
-
-fig2_top_plot <- ggarrange(Endangered_Plot, Vulnerable_Plot, common.legend = TRUE, ncol = 2, labels = c("A", "B"), legend = "bottom")
 
 
 ```
@@ -691,13 +595,21 @@ ggplot(aes(x = Year, y=Total, fill = Fishery))+
   theme_bw()+
   scale_fill_manual(values = fishery_cols)+
   facet_wrap(~Common_name, scales = "free_y", ncol = 3)+
-  theme(axis.title.x = element_blank(),        panel.grid.major.x = element_blank(),
+  theme(title = element_text(size = 8),
+        text = element_text(size = 8),
+        axis.title.x = element_blank(),
+        panel.grid.major.x = element_blank(),
                 panel.grid.minor = element_blank())+
 labs(y="Cumulative non-target\ninteractions",
                    title = "Migratory")+
   scale_x_continuous(
     breaks = seq(2012, 2026, by = 2),   # set breaks to go by 2 years
-    labels = seq(2012, 2026, by = 2))
+    labels = seq(2012, 2026, by = 2))+
+   facetted_pos_scales(
+    y = list(
+      Common_name %in% small_panels ~
+        scale_y_continuous(breaks = c(0, 1), limits = c(0, 2))
+    ))
 
 Migratory_Plot
 ```
@@ -715,13 +627,21 @@ ggplot(aes(x = Year, y=Total, fill = Fishery))+
   theme_bw()+
   scale_fill_manual(values = fishery_cols)+
   facet_wrap(~Common_name, scales = "free_y", ncol = 3)+
-  theme(axis.title.x = element_blank(),        panel.grid.major.x = element_blank(),
-                panel.grid.minor.x = element_blank())+
+  theme(title = element_text(size = 8),
+        text = element_text(size = 8),
+        #axis.title.x = element_blank(),
+        panel.grid.major.x = element_blank(),
+                panel.grid.minor = element_blank())+
 labs(y= "Cumulative non-target\ninteractions",
                    title = "Marine")+
   scale_x_continuous(
     breaks = seq(2012, 2026, by = 2),   # set breaks to go by 2 years
-    labels = seq(2012, 2026, by = 2))
+    labels = seq(2012, 2026, by = 2))+
+   facetted_pos_scales(
+    y = list(
+      Common_name %in% small_panels ~
+        scale_y_continuous(breaks = c(0, 1), limits = c(0, 2))
+    ))
 
 Marine_Plot
 ```
@@ -739,8 +659,10 @@ ggplot(aes(x = Year, y=Total, fill = Fishery))+
   geom_col()+
   theme_bw()+
   scale_fill_manual(values = fishery_cols)+
-  facet_wrap(~Common_name, scales = "free_y", ncol = 3)+
-  theme(        panel.grid.major.x = element_blank(),
+  facet_wrap(~Common_name, scales = "free_y", ncol = 2)+
+  theme(title = element_text(size = 8),
+        text = element_text(size = 8),
+        panel.grid.major.x = element_blank(),
                 panel.grid.minor = element_blank())+
 labs(y= "Cumulative non-target\ninteractions", title = "Cetacean")+
   scale_x_continuous(
@@ -752,14 +674,19 @@ Cetacean_Plot
 
 
 ```{r}
-ggarrange(Migratory_Plot, Cetacean_Plot, common.legend = TRUE, ncol = 1, heights = c(1.5, 1), legend = "right", labels = c("A", "B"))
+# ggarrange(Migratory_Plot, Cetacean_Plot, common.legend = TRUE, ncol = 1, heights = c(1.5, 1), legend = "right", labels = c("A", "B"))
 
-fig2_top_plot <- ggarrange(Endangered_Plot, Vulnerable_Plot, common.legend = TRUE, ncol = 2, labels = c("A", "B"), legend = "none")
+fig2_top_plot <- ggarrange(Endangered_Plot, Vulnerable_Plot, common.legend = TRUE, ncol = 2,widths = c(0.7, 1), labels = c("A", "B"), legend = "none")
 
-fig2_bottom <- ggarrange(Migratory_Plot, Cetacean_Plot, common.legend = TRUE, ncol = 1, heights = c(1.5, 1), legend = "right", labels = c("C", "D"))
+fig2_bottom <- ggarrange(Migratory_Plot, Cetacean_Plot, common.legend = TRUE, ncol = 2, widths = c(1, 0.75), legend = "bottom", labels = c("C", "D"))
 
-fig2_full <- ggarrange(fig2_top_plot, fig2_bottom, common.legend = TRUE, ncol = 1, heights = c(1, 1), legend = "bottom")
+fig2_full <- ggarrange(fig2_top_plot, fig2_bottom, common.legend = TRUE, ncol = 1, heights = c(1, 1.4), legend = "bottom")
 fig2_full
+```
+
+```{r}
+ggsave(filename = "Figure 2.png", plot = fig2_full, 
+       width = 169, height = 160, units = "mm")
 ```
 
 # Turtles
@@ -992,7 +919,12 @@ geom_col()+
   scale_fill_manual(values = fishery_cols)+
   scale_x_continuous(
     breaks = seq(2018, 2025, by = 2),   # set breaks to go by 2 years
-    labels = seq(2018, 2025, by = 2))
+    labels = seq(2018, 2025, by = 2))+
+  facetted_pos_scales(
+    y = list(
+      Common_name %in% small_panels ~
+        scale_y_continuous(breaks = c(0, 1), limits = c(0, 2))
+    ))
 
 # NTI_SPRAT %>% 
 #   filter(Common_name %in% c("Unidentified Sawfish", "Unidentified Turtles", "Unidentified Seals and Sea lions",
