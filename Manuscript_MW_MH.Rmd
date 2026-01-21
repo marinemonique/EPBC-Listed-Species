@@ -178,9 +178,9 @@ mutate(
 
 Interactions per Year (pooled fisheries)
 ```{r}
-# NTI_SPRAT |> 
-#   group_by(Species, `Scientific Name`, Year, Fishery, Listing_summary) |> 
-#   summarise(Total = sum(Individuals))
+NTI_SPRAT |> 
+   group_by(Species, `Scientific Name`, Year, Fishery, Listing_summary) |> 
+   summarise(Total = sum(Individuals))
 ```
 
 
@@ -991,113 +991,108 @@ NTI_SPRAT |>
 
  - Perhaps if the animals are dead, we could take the time to actually identify them? 
 
-# Unknown Fate of organisms
-
+# Results section
+## Species not listed on EPBC but included in TEP
 ```{r}
-# NTI_SPRAT_fate_clean %>% 
-#   filter(!Species %in% c("Unidentified_Sawfish", "Unidentified_Turtles", "Unidentified_Seals", "Unidentified_Sharks", "Unidentified_Whales", "Unidentified_Petrels_Prions_Shearwaters", "Unidentified_Dolphin", "Unidentified_Birds", "Unidentified_Seasnakes"),
-#          Fate == "Fate Unknown") |> 
-#   group_by(Species, Year, Fishery) %>% 
-#   summarise(sum_total = sum(Individuals)) |> 
-#   ggplot(aes(x=Year, y=sum_total, fill = Fishery))+
-# geom_col()+
-#   theme_classic()+
-#   labs(y= "Non-target interactions with an unknown fate\n2018-2024")+
-#   facet_wrap(~Species, scales = "free_y", ncol=4, axes = "all")+
-#   #theme(legend.position = "none")+
-#   scale_fill_manual(values = fishery_cols)+
-#   scale_x_continuous(
-#     breaks = seq(2018, 2025, by = 2),   # set breaks to go by 2 years
-#     labels = seq(2018, 2025, by = 2))
+NTI_SPRAT |> 
+  filter(!Listing_summary %in% c("Endangered", "Vulnerable", "Cetacean", "Marine", "Critically Endangered", "Conservation Dependent", "Migratory")) |> 
+  distinct(Common_name, Listing_summary)
+
+
 ```
 
-For me, I am confused how a fishery can spend the time to identify the species, but not record/report their fate. How does that happen? Is the ID coming from video footage? Or is it just hard to record all the data needed while minimising time on the boat?
+## Total number of species caught in more than one Commonwealth Fishery
 
-# consistent fatalities
-Is this common to a specific gear type within a species?
 ```{r}
-NTI_SPRAT_dead_clean |> 
-  group_by(Common_name, Year, Fishery) %>% 
-  summarise(sum_total = sum(Individuals)) %>%
-  filter(Year > 2017) |> 
-  ggplot(aes(x=Year, y=sum_total, fill = Fishery))+
-geom_col()+
-  theme_classic()+
-  labs(y= "Fatal Non-Target Interactions 2018-2024")+
-  facet_wrap(~Common_name, scales = "free_y", ncol=8)+
-  #theme(legend.position = "none")+
-  scale_fill_manual(values = fishery_cols)+
-  scale_x_continuous(
-    breaks = seq(2018, 2025, by = 2),   # set breaks to go by 2 years
-    labels = seq(2018, 2025, by = 2))
-```
-# Fishing effort and non-target interactions
-```{r}
-Boats <- Effort_data |> 
-  group_by(Year, Fishery) |> 
-  summarise(Total_Boats = sum(BOATS))
-
-Total_interactions <- NTI_SPRAT |> 
-  filter(Year > 2017) |> 
-  group_by(Year, Fishery) |> 
-  summarise(Total_NTI = sum(Individuals))
-
-NTI_Boats <- left_join(x = Total_interactions, y= Boats, by = c("Fishery", "Year"))
-
-NTI_Boats <- NTI_Boats |> 
-  filter(Fishery %in% c("ETBF", "NPF", "WTBF"))
-```
-
-## Relationship between fishing effort and total interactions
-```{r}
-Hours <- Effort_data |> 
-  group_by(Fishery, Year) |> 
+NTI_SPRAT |> 
+  filter(Year>2017,
+        !Common_name %in% c("Unidentified Sawfish", "Unidentified Turtles", "Unidentified Seals and Sea lions",
+                            "Unidentified Shark", #exclude because only one
+                            "Unidentified Whales", "Unidentified_Birds", "Unidentified Dolphin", "Unidentified Seasnakes", "Unidentified Seahorse or Pipefish"),
+        Listing_summary %in% c("Endangered", "Vulnerable", "Cetacean", "Marine", "Critically Endangered", "Conservation Dependent", "Migratory")) |>
+  distinct(Common_name, Fishery) |> 
+  group_by(Common_name) |> 
   summarise(
-    Hour = sum(Hours_total)
+    n= n()
+   ) |>   #69 groupings
+  filter(n>1) 
+
+#32 species
+```
+```{r}
+NTI_SPRAT |> 
+  filter(Year>2017,
+        !Common_name %in% c("Unidentified Sawfish", "Unidentified Turtles", "Unidentified Seals and Sea lions",
+                            "Unidentified Shark", #exclude because only one
+                            "Unidentified Whales", "Unidentified_Birds", "Unidentified Dolphin", "Unidentified Seasnakes", "Unidentified Seahorse or Pipefish")) |>
+  distinct(Common_name) 
+#78 species groups
+```
+
+## Total number of NTI
+```{r}
+NTI_SPRAT |> 
+  summarise(
+    total = sum(Individuals)
+  )
+```
+
+NPF
+```{r}
+NTI_SPRAT |> 
+  filter(Fishery == "NPF") |> 
+  summarise(
+    total = sum(Individuals)
   )
 
-NTI_hours <- left_join(Hours, Total_interactions) 
-NTI_hours <- NTI_hours |> filter(Fishery %in% c("NPF", "WTBF"))
+92660/110110
+
+NTI_SPRAT |> 
+  group_by(Fishery_Seasnake) |> 
+  summarise(
+    total = sum(Individuals)
+  )
+84832/92660
+```
+
+Total species, (not necessarily EPBC)
+```{r}
+NTI_SPRAT |> 
+  filter(!Common_name %in% c("Unidentified Sawfish", "Unidentified Turtles", "Unidentified Seals and Sea lions",
+                            "Unidentified Shark", #exclude because only one
+                            "Unidentified Whales", "Unidentified_Birds", "Unidentified Dolphin", "Unidentified Seasnakes", "Unidentified Seahorse or Pipefish")) |>
+  distinct(Common_name) 
+```
+
+### Number of species listed as each category
+```{r}
+NTI_SPRAT |> 
+  filter(!Common_name %in% c("Unidentified Sawfish", "Unidentified Turtles", "Unidentified Seals and Sea lions",
+                            "Unidentified Shark", #exclude because only one
+                            "Unidentified Whales", "Unidentified_Birds", "Unidentified Dolphin", "Unidentified Seasnakes", "Unidentified Seahorse or Pipefish"),
+        Listing_summary %in% c("Endangered", "Vulnerable", "Cetacean", "Marine", "Critically Endangered", "Conservation Dependent", "Migratory")) |>
+  distinct(Common_name, Fishery, Listing_summary) |> 
+  group_by(Common_name, Listing_summary) |> 
+  summarise(
+    n= n()
+   ) |> 
+  filter(n>1) |> 
+  group_by(Listing_summary) |> 
+  summarise(
+  n_list = n())
 ```
 
 ```{r}
-figure5c <- NTI_hours |> 
-  ggplot(aes(x=Total_NTI, y=Hour, colour = Fishery))+
-  geom_point()+
-  theme_bw()+
-  labs(x = "Non-target interactions", y= "Hours")
-```
-
-## Relationship between boats and total interactions
-Boat strikes ?
-
-```{r}
-figure5b <- NTI_Boats |> 
-  ggplot(aes(x=Total_NTI, y=Total_Boats, colour = Fishery))+
-  geom_point()+
-  theme_bw()+
-  labs(x="non-target interactions", y="Boats")
-```
-
-## Relationship between fishing efforts and fatalities
-
-```{r}
-Hooks <- Effort_data |> 
-  filter(NUMBER_OF_HOOKS != "NA")
-
-Hooks_NTI <- left_join(Total_interactions, Hooks)
-Hooks_NTI <- Hooks_NTI |> 
-  filter(Fishery %in% c("ETBF", "WTBF"))
-
-figure5a <- Hooks_NTI |> 
-  ggplot(aes(y=NUMBER_OF_HOOKS, x=Total_NTI, colour = Fishery))+
-  labs(y= "Number of hooks", x= "Non-target interactions")+
-  geom_point()+
-  theme_bw()+
-  theme()
-```
-
-```{r}
-ggarrange(figure5c, figure5b, figure5a , ncol =1)
+NTI_SPRAT |> 
+  filter(!Common_name %in% c("Unidentified Sawfish", "Unidentified Turtles", "Unidentified Seals and Sea lions",
+                            "Unidentified Shark", #exclude because only one
+                            "Unidentified Whales", "Unidentified_Birds", "Unidentified Dolphin", "Unidentified Seasnakes", "Unidentified Seahorse or Pipefish"),
+        Listing_summary %in% c("Endangered", "Vulnerable", "Cetacean", "Marine", "Critically Endangered", "Conservation Dependent", "Migratory")) |>
+  distinct(Common_name, Fishery, Listing_summary) |> 
+  group_by(Common_name, Listing_summary) |> 
+  summarise(
+    n= n()
+   ) |> 
+  filter(n>1)
 ```
 
