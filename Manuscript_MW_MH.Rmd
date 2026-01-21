@@ -23,6 +23,13 @@ Non_Target_Interactions_MWHITE <- read_excel("Non_Target_Interactions_MWHITE.xls
 Non_Target_Interactions_MWHITE <- Non_Target_Interactions_MWHITE |> 
   filter(Year>2017,
          Year<2025)
+Non_Target_Interactions_MWHITE <- Non_Target_Interactions_MWHITE |> mutate(
+    Fishery_Seasnake = case_when(
+      Fishery_Seasnake == "NPF (excl. Seasnakes)" ~ "NPF (excl.\nSeasnakes)",
+      TRUE ~ Fishery_Seasnake
+    )
+  )
+  
 
 Non_Target_Interactions_MWHITE |> 
   group_by(Fishery_Seasnake) |> 
@@ -80,7 +87,7 @@ fishery_cols <- c(
 
 fishery_cols_ss <- c(
   ETBF   = "deepskyblue4",
-  "NPF (excl. Seasnakes)"    = "brown",
+  "NPF (excl.\nSeasnakes)"    = "brown",
   NPF_Seasnake = "brown",
   NPF = "brown",
   SESSF  = "darkolivegreen3",
@@ -213,7 +220,7 @@ NTI_SPRAT_clean <- NTI_SPRAT |>
 Australian fur seal, 79% mortality, Scalloped hammerhead had 100% mortality (n=3, conservation dependent), NZ fur seal also had high mortality, white chinned petrel,
 
 ```{r}
-WO_Seasnake <- Non_Target_Interactions_MWHITE |> filter(Fishery_Seasnake == "NPF (excl. Seasnakes)", Year>2017) |> group_by(Year) %>% 
+WO_Seasnake <- Non_Target_Interactions_MWHITE |> filter(Fishery_Seasnake == "NPF (excl.\nSeasnakes)", Year>2017) |> group_by(Year) %>% 
   summarise("Total"= sum(Individuals))
 
 figure_1 <- Non_Target_Interactions_MWHITE %>%
@@ -252,7 +259,7 @@ figure_1 <- Non_Target_Interactions_MWHITE %>%
     aes(
       x = Year,
       y = Total,
-      colour = "NPF (excl. Seasnakes)"
+      colour = "NPF (excl.\nSeasnakes)"
     ),
     inherit.aes = FALSE
   ) +
@@ -262,14 +269,14 @@ figure_1 <- Non_Target_Interactions_MWHITE %>%
     aes(
       x = Year,
       y = Total,
-      colour = "NPF (excl. Seasnakes)",
-      linetype = "NPF (excl. Seasnakes)"
+      colour = "NPF (excl.\nSeasnakes)",
+      linetype = "NPF (excl.\nSeasnakes)"
     ),
     inherit.aes = FALSE
   )+
   guides(
-    colour = guide_legend(ncol = 5, byrow = TRUE),
-    linetype = guide_legend(ncol = 5, byrow = TRUE)
+    colour = guide_legend(ncol = 4, byrow = TRUE),
+    linetype = guide_legend(ncol = 4, byrow = TRUE)
   )
 
 figure_1
@@ -401,15 +408,15 @@ ggplot(aes(x = Year, y=Total, fill = Fishery, group = Listing_summary))+
   theme_bw()+
   scale_fill_manual(values = fishery_cols)+
   facet_wrap(~Listing_summary, ncol =2, scale = "free_y")+
-labs(y= "Non-target interactions")+
+labs(y= "Cumulative non-target interactions")+
   theme(title = element_text(size = 8),
         text = element_text(size = 8),
         panel.grid.major.x = element_blank(),
         panel.grid.minor = element_blank(),
-        legend.position = "right")#+
-  #guides(
-  #   fill = guide_legend(ncol = 2, byrow = TRUE)
-  # )
+        legend.position = "bottom")+
+  guides(
+     fill = guide_legend(ncol = 3, byrow = TRUE)
+   )
 Figure3c
 ```
 This figure but reformat the legend in figure_1
@@ -417,13 +424,15 @@ Figure 3c shows why in the next figure we only focus on endangered and vulnerabl
 
 Going to reorder so migratory is below vulnerable in this plot.
 ```{r}
-Figure_1_complete <- ggarrange(figure_1, Figure3c, labels = c("A", "B"), ncol =1, heights = c(1, 1.5), common.legend = TRUE)
+Figure_1_complete <- ggarrange(figure_1, Figure3c, labels = c("A", "B"), ncol =2, widths = c(1.25, 1))
+Figure_1_complete
 
+# ggarrange(figure_1, Figure3c, labels = c("A", "B"), ncol =1, heights = c(1, 1.5), common.legend = TRUE)
 ggsave(filename = "Figure 1.png",
        plot =  Figure_1_complete,
        units = "mm", 
-       height = 101,
-       width = 81)
+       height = 135,
+       width = 169)
 ```
 
 ```{r}
