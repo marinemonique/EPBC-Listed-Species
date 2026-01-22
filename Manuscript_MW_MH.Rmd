@@ -1227,7 +1227,21 @@ NTI_SPRAT |>
 ```
 
 ```{r}
-#turtle calc 
+NTI_SPRAT |> 
+  filter(Fishery == "NPF") |> 
+  group_by(Group) |> 
+  summarise(
+    Turtles.NPF = sum(Individuals)
+  )
+
+#turtle calc  NPF
+361/793*100
+
+#Turtle calc all fisheries
+NTI_SPRAT  |> filter(Group == "Turtle")|> 
+  summarise(
+    Turtles.pooled.fishery = sum(Individuals)
+  )
 515/1665*100
 ```
 
@@ -1265,6 +1279,39 @@ NTI_SPRAT |>
   summarise(
    Total_seasnakes = sum(Individuals) 
   )
+```
+
+#### Listing levels
+```{r}
+NTI_SPRAT |> 
+  distinct(Common_name, Listing_summary) |>
+  group_by(Listing_summary) |> 
+  summarise(
+    no.species = n()
+  )
+
+19/69
+16/69
+15/69
+```
+
+```{r}
+NTI_SPRAT |> 
+  distinct(Common_name, Listing_summary, Fishery) |>
+  group_by(Fishery, Listing_summary) |> 
+  summarise(
+    no.species = n()
+  )
+```
+
+
+```{r}
+NTI_SPRAT  |>
+  group_by(Listing_summary, Fishery) |> 
+  summarise(
+    "Total non-target interactions" = sum(Individuals),
+    "No. species per EPBC status" = n_distinct(Common_name)
+  ) |> write.csv(file = "EPBC_Status_Table.csv")
 ```
 
 ## Supplementary Information
