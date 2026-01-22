@@ -152,9 +152,10 @@ NTI_SPRAT <- NTI_SPRAT %>%
       Common_name == "Porbeagle"~ "Porbeagle Shark",
       Common_name =="Unidentified Seals and Sea lions"~ "Unidentified Fur Seal\nor Sea Lion",
       Common_name == "Unidentified Whale" ~ "Unidentified Whale",
-      Common_name == "Unidentified Seasnake"~"Unidentified Seasnake",
-      Common_name == "Unidentified Turtle"~ "Unidentified Turtle",
+      Common_name == "Unidentified Seasnakes"~"Unidentified Seasnake",
+      Common_name == "Unidentified Turtles"~ "Unidentified Turtle",
       Common_name == "Unidentified Birds"~ "Unidentified Bird",
+      Common_name == "Wilsons Storm Petrel"~ "Wilsons Storm\nPetrel",
       TRUE ~ Common_name
     )
   )
@@ -477,6 +478,27 @@ small_panels <- c(
 #     )
 #   )
 
+Bottlenose <- c("Bottlenose Dolphin")
+#facet_wrap(~ Common_name, scales = "free_y") +
+#   facetted_pos_scales(
+#     y = list(
+#       Common_name %in% Bottlenose ~
+#         scale_y_continuous(breaks = c(0, 3, 6), limits = c(0, 8))
+#     )
+#   )
+  
+  bba <- c("Black-browed\nAlbatross") 
+#   facetted_pos_scales(
+#     y = list(
+#       Common_name %in% bba ~
+#         scale_y_continuous(breaks = c(0, 2, 4), limits = c(0, 5.5))
+#     ))
+white_shark <- c("White Shark")
+#facetted_pos_scales(
+#     y = list(
+#       Common_name %in% white_shark ~
+#         scale_y_continuous(breaks = c(0, 10, 20), limits = c(0, 25))
+#     ))
 ```
 
 
@@ -534,7 +556,7 @@ ggplot(aes(x = Year, y=Total, fill = Fishery))+
   geom_col()+
   theme_bw()+
   scale_fill_manual(values = fishery_cols)+
-  facet_wrap(~Common_name, ncol =3, scale = "free_y")+
+  facet_wrap(~Common_name, ncol =3, scales = "free_y")+
   theme(title = element_text(size = 8),
         text = element_text(size = 8),
         panel.grid.major.x = element_blank(),
@@ -545,17 +567,25 @@ labs(y= "Cumulative non-target\ninteractions",
     breaks = seq(2012, 2026, by = 2),   # set breaks to go by 2 years
     labels = seq(2012, 2026, by = 2))+
    facetted_pos_scales(
-    y = list(
-      Common_name %in% small_panels ~
-        scale_y_continuous(breaks = c(0, 1), limits = c(0, 2))
-    ))
+  y = list(
+    Common_name =="Southern Royal\nAlbatross" ~
+      scale_y_continuous(breaks = c(0, 1), limits = c(0, 2)),
+    Common_name =="Whale Shark" ~
+      scale_y_continuous(breaks = c(0, 1), limits = c(0, 2)),
+
+    Common_name == "White Shark" ~
+      scale_y_continuous(breaks = c(0, 10, 20), limits = c(0, 25)),
+
+    Common_name == "Black-browed\nAlbatross" ~
+      scale_y_continuous(breaks = c(0, 2, 4), limits = c(0, 5.5))
+  )
+)
+  
 Vulnerable_Plot
 ```
 
 ```{r}
 ggarrange(Endangered_Plot, Vulnerable_Plot, common.legend = TRUE, ncol = 1, labels = c("A", "B"), heights = c(0.4, 0.6), legend = "right")
-
-
 ```
 
  # filter out pygmy devilray and Grey Petrel
@@ -681,7 +711,13 @@ ggplot(aes(x = Year, y=Total, fill = Fishery))+
 labs(y= "Cumulative non-target\ninteractions", title = "Cetacean")+
   scale_x_continuous(
     breaks = seq(2012, 2026, by = 2),   # set breaks to go by 2 years
-    labels = seq(2012, 2026, by = 2))
+    labels = seq(2012, 2026, by = 2))+
+  facetted_pos_scales(
+    y = list(
+      Common_name %in% Bottlenose ~
+        scale_y_continuous(breaks = c(0, 3, 6), limits = c(0, 8))
+    )
+  )
 
 Cetacean_Plot
 ```
@@ -700,7 +736,7 @@ fig2_full
 
 ```{r}
 ggsave(filename = "Figure 2.png", plot = fig2_full, 
-       width = 169, height = 160, units = "mm")
+       width = 169, height = 175, units = "mm")
 ```
 
 # Turtles
@@ -1164,7 +1200,8 @@ NTI_SPRAT |>
    group_by(Fishery, Common_name) |> 
   summarise(
     non.target.interactions = sum(Individuals)
-  )
+  ) |> 
+  print(n=28)
 ```
 
 ```{r}
@@ -1177,4 +1214,8 @@ NTI_SPRAT |>
     non.target.interactions = sum(Individuals)
   )
 ```
+
+## Supplementary Information
+
+
 
