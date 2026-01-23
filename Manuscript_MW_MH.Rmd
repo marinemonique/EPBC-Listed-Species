@@ -1305,16 +1305,174 @@ NTI_SPRAT |>
 ```
 
 
+
 ```{r}
 NTI_SPRAT  |>
   group_by(Listing_summary, Fishery) |> 
   summarise(
     "Total non-target interactions" = sum(Individuals),
     "No. species per EPBC status" = n_distinct(Common_name)
-  ) |> write.csv(file = "EPBC_Status_Table.csv")
+  ) #|> write.csv(file = "EPBC_Status_Table.csv")
+```
+
+```{r}
+NTI_SPRAT  |>
+  filter(Fate == "Dead")|>
+  group_by(Listing_summary, Fishery) |> 
+  summarise(
+    "Total non-target interactions" = sum(Individuals),
+    "No. species per EPBC status" = n_distinct(Common_name)) #|> 
+  # write.csv(file = "EPBC_Status_Table_dead.csv")
 ```
 
 ## Supplementary Information
 
+Short fin mako
 
+```{r}
+NTI_SPRAT |> 
+  filter(Common_name == "Shortfin Mako") |> 
+  group_by(Fishery) |> 
+  summarise(
+    NTI = sum(Individuals)
+  ) #ETBF 5424
+#total Shortfin 6763
+
+ETBF_SF <- 5424/6763*100
+
+NTI_SPRAT |> 
+  filter(Common_name == "Shortfin Mako") |> 
+  group_by(Year) |> 
+  summarise(
+    NTI = sum(Individuals)
+  )
+
+2373+1883+1436
+
+NTI_SPRAT |> 
+  filter(Common_name == "Shortfin Mako",
+         Year %in% c("2018", "2019", "2020"),
+         Fate %in% c("Dead", "Unknown")) |> 
+  group_by(Fate) |> 
+  summarise(
+    NTI = sum(Individuals)
+  )
+
+1876/5692
+3764/5692
+```
+
+```{r}
+SF <- NTI_SPRAT |> 
+  filter(Common_name == "Shortfin Mako") |> 
+  group_by(Year, Fate) |> 
+  summarise(
+    NTI = sum(Individuals)
+  ) |> 
+  ggplot(aes(x=Year, y=NTI, fill = Fate))+
+  geom_col(position = "dodge")+
+  scale_fill_manual(values = c("greenyellow",  "tomato3", "orange", "steelblue1"))+
+  theme_bw()+
+  theme(panel.grid.major.x = element_blank(),
+        panel.grid.minor = element_blank(),
+        text = element_text(size =8),
+        title = element_text(size =8),
+        legend.position = "bottom"
+        )+
+  scale_x_continuous(
+    breaks = seq(2018, 2025, by = 2),   # set breaks to go by 2 years
+    labels = seq(2018, 2025, by = 2))+
+  labs(y= "Non-target interactions with\nShortfin Mako sharks",
+       fill = "Fate")
+
+ggsave("Shortfin.png",
+       plot = SF,
+       width = 89,
+       height = 75,
+       unit = "mm")
+```
+
+```{r}
+94896/110110
+```
+
+Mean no. sealions not identified
+```{r}
+NTI_SPRAT |> 
+  filter(Common_name == "Unidentified Fur Seal\nor Sea Lion") |> 
+   group_by(Year) |> 
+  summarise(
+    non.target.interactions = sum(Individuals)
+  ) |> 
+  ungroup() |> 
+  summarise(
+    mean = mean(non.target.interactions),
+    se = sd(non.target.interactions)/(n()^0.5)
+    )
+```
+
+```{r}
+2038/6609
+```
+
+```{r}
+NTI_SPRAT |> 
+  filter(Group == "Sawfish",
+         Common_name != "Unidentified Sawfish") |> 
+  group_by(Fishery) |> 
+  summarise(
+    nti = sum(Individuals)
+  )
+
+NTI_SPRAT |> 
+  filter(Group == "Sawfish") |> 
+  group_by(Fishery) |> 
+  summarise(
+    nti = sum(Individuals),
+    prop = sum(Individuals)/6609
+  )
+
+NTI_SPRAT |> 
+  filter(Group == "Sawfish") |> 
+  summarise(
+    nti = sum(Individuals)
+  ) #6609
+
+NTI_SPRAT |> 
+  filter(Group == "Sawfish") |> 
+  group_by(Listing_summary,Common_name) |> 
+  summarise(
+    sum(Individuals),
+    prop_sawfish_nti = sum(Individuals)/6609
+  ) 
+```
+
+```{r}
+NTI_SPRAT |> 
+  filter(Group == "Turtle") |> 
+  group_by(Listing_summary,Common_name) |> 
+  summarise(
+    sum(Individuals),
+    prop_turtle = sum(Individuals)/1665
+  )  #1665
+
+NTI_SPRAT |> 
+  filter(Group == "Turtle") |> 
+  group_by(Listing_summary,Common_name) |> 
+  summarise(
+    sum(Individuals),
+    prop_turtle = sum(Individuals)/1665
+  )  #1665
+```
+
+### Seasnakes
+
+```{r}
+NTI_SPRAT |> 
+  filter(Group %in% c("Seasnake", "Seasnakes")) |> 
+  group_by(Listing_summary, Common_name, Fishery) |> 
+  summarise(
+    nti = sum(Individuals)
+  )
+```
 
