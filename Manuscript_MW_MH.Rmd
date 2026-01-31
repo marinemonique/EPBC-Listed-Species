@@ -768,8 +768,8 @@ fig2_full2
 ```
 
 ```{r}
-# ggsave(filename = "Figure 2.png", plot = fig2_full, 
-#        width = 169, height = 175, units = "mm")
+ggsave(filename = "Figure 2.png", plot = fig2_full,
+       width = 169, height = 175, units = "mm")
 ```
 
 # Turtles
@@ -949,7 +949,7 @@ geom_col()+
       Common_name == "Little Penguin" ~
         scale_y_continuous(breaks = c(0, 2, 4, 6, 8, 10), limits = c(0, 10)),
       Common_name == "Antarctic\nGiant Petrel" ~ scale_y_continuous(breaks = c(0,1, 2), limits = c(0, 2)),
-      Common_name == "Macaroni Penguin" ~ scale_y_continuous(breaks = c(0,1), limits = c(0, 2))
+      Common_name == "Macaroni Penguin" ~ scale_y_continuous(breaks = c(0,1), limits = c(0, 1.2))
       
       ))
     
@@ -1129,25 +1129,25 @@ Mammal_plot
 
 ggsave("Elasmobranch.png",
        plot = Elasmobranch_Plot,
-       width = 150,
-       height = 200,
+       width = 169,
+       height = 220,
        unit = "mm")
 
 ggsave("Bird_plot.png",
        plot = Bird_plot,
-       width = 150,
+       width = 169,
        height = 230,
        unit = "mm")
 
 ggsave("Seasnake.png",
        plot = Seasnake_Plot,
-       width = 150,
+       width = 169,
        height = 175,
        unit = "mm")
 
 ggsave("Mammal.png",
        plot = Mammal_plot,
-       width = 150,
+       width = 169,
        height = 175,
        unit = "mm")
 
@@ -1563,7 +1563,7 @@ NTI_SPRAT  |>
 
 ## Supplementary Information
 
-Short fin mako
+###Short fin mako
 
 ```{r}
 NTI_SPRAT |> 
@@ -1619,7 +1619,10 @@ SF <- NTI_SPRAT |>
     breaks = seq(2018, 2025, by = 2),   # set breaks to go by 2 years
     labels = seq(2018, 2025, by = 2))+
   labs(y= "Non-target interactions with\nShortfin Mako sharks",
-       fill = "Fate")
+       fill = "Fate")+
+  guides(
+     fill = guide_legend(ncol = 2, byrow = TRUE)
+   )
 
 ggsave("Shortfin.png",
        plot = SF,
