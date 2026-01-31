@@ -548,7 +548,7 @@ labs(y= "Cumulative non-target\ninteractions",
   facetted_pos_scales(
     y = list(
       Common_name %in% small_panels ~
-        scale_y_continuous(breaks = c(0, 1), limits = c(0, 2))
+        scale_y_continuous(breaks = c(0, 1), limits = c(0, 1.2))
     ))
 
 Endangered_Plot
@@ -587,9 +587,9 @@ labs(y= "Cumulative non-target\ninteractions",
    facetted_pos_scales(
   y = list(
     Common_name =="Southern Royal\nAlbatross" ~
-      scale_y_continuous(breaks = c(0, 1), limits = c(0, 2)),
+      scale_y_continuous(breaks = c(0, 1), limits = c(0, 1.2)),
     Common_name =="Whale Shark" ~
-      scale_y_continuous(breaks = c(0, 1), limits = c(0, 2)),
+      scale_y_continuous(breaks = c(0, 1), limits = c(0, 1.2)),
 
     Common_name == "White Shark" ~
       scale_y_continuous(breaks = c(0, 10, 20), limits = c(0, 25)),
@@ -677,7 +677,7 @@ labs(y="Cumulative non-target\ninteractions",
    facetted_pos_scales(
     y = list(
       Common_name %in% small_panels ~
-        scale_y_continuous(breaks = c(0, 1), limits = c(0, 2))
+        scale_y_continuous(breaks = c(0, 1), limits = c(0, 1.2))
     ))
 
 Migratory_Plot
@@ -709,8 +709,8 @@ labs(y= "Cumulative non-target\ninteractions",
    facetted_pos_scales(
     y = list(
       Common_name %in% small_panels ~
-        scale_y_continuous(breaks = c(0, 1), limits = c(0, 2)),
-      Common_name == "Antarctic\nGiant Petrel" ~ scale_y_continuous(breaks = c(0, 1), limits = c(0, 2))
+        scale_y_continuous(breaks = c(0, 1), limits = c(0, 1.2)),
+      Common_name == "Antarctic\nGiant Petrel" ~ scale_y_continuous(breaks = c(0, 1), limits = c(0, 1.2))
     ))
 
 Marine_Plot
@@ -823,7 +823,7 @@ geom_col()+
   facetted_pos_scales(
     y = list(
       Common_name %in% small_panels ~
-        scale_y_continuous(breaks = c(0, 1), limits = c(0, 2))
+        scale_y_continuous(breaks = c(0, 1), limits = c(0, 1.2))
     ))
 
 Elasmobranch_Plot
@@ -856,33 +856,40 @@ geom_col()+
 Sawfish_Plot
 ```
 
+## Elasmobranch 
+
 ```{r}
-ggsave("sawfish_plot.png",
-       plot = Sawfish_Plot,
-       width = 120,
-       height = 100,
-       unit = "mm")
+Elasmobranch_Plot <- NTI_SPRAT %>% 
+  filter(Group %in% c("Sawfish", "Sharks/Rays")) %>% 
+  group_by(Common_name, Year, Fishery) %>% 
+  summarise(sum_total = sum(Individuals)) %>%
+  filter(Year > 2017) |> 
+  ggplot(aes(x=Year, y=sum_total, fill = Fishery))+
+geom_col()+
+ theme_bw()+
+  theme(title = element_text(size = 8),
+        text = element_text(size = 8),
+        #axis.title.x = element_blank(),
+        panel.grid.major.x = element_blank(),
+                panel.grid.minor = element_blank())+
+  labs(y= "Annual Non-Target Interactions 2018-2024")+
+  facet_wrap(~Common_name, scales = "free_y", ncol=3, axes = "all")+
+  #theme(legend.position = "none")+
+  scale_fill_manual(values = fishery_cols)+
+  scale_x_continuous(
+    breaks = seq(2018, 2025, by = 2),   # set breaks to go by 2 years
+    labels = seq(2018, 2025, by = 2))+
+  facetted_pos_scales(
+    y = list(
+      Common_name %in% small_panels ~
+        scale_y_continuous(breaks = c(0, 1), limits = c(0, 1.2))))
 
-ggsave("Elasmobranch.png",
-       plot = Elasmobranch_Plot,
-       width = 150,
-       height = 150,
-       unit = "mm")
-
-ggsave("Bird_plot.png",
-       plot = Bird_plot,
-       width = 130,
-       height = 200,
-       unit = "mm")
-
-ggsave("Seasnake.png",
-       plot = Seasnake_Plot,
-       width = 130,
-       height = 175,
-       unit = "mm")
-
+Elasmobranch_Plot
 
 ```
+
+
+
 
 
 ```{r}
@@ -924,7 +931,7 @@ geom_col()+
         #axis.title.x = element_blank(),
         panel.grid.major.x = element_blank(),
                 panel.grid.minor = element_blank())+
-  labs(y= "Total Non-Target Interactions 2018-2024")+
+  labs(y= "Annual Non-Target Interactions 2018-2024")+
   facet_wrap(~Common_name, scales = "free_y", ncol=3, axes = "all")+
   #theme(legend.position = "none")+
   scale_fill_manual(values = fishery_cols)+
@@ -934,14 +941,16 @@ geom_col()+
   facetted_pos_scales(
     y = list(
       Common_name %in% small_panels ~
-        scale_y_continuous(breaks = c(0, 1), limits = c(0, 2)),
+        scale_y_continuous(breaks = c(0, 1), limits = c(0, 1.2)),
       Common_name == "Southern Giant Petrel" ~
         scale_y_continuous(breaks = c(0, 1, 2), limits = c(0, 3)),
       Common_name == "Grey-headed Albatross" ~
         scale_y_continuous(breaks = c(0, 1, 2), limits = c(0, 3)),
       Common_name == "Little Penguin" ~
         scale_y_continuous(breaks = c(0, 2, 4, 6, 8, 10), limits = c(0, 10)),
-      Common_name == "Antarctic\nGiant Petrel" ~ scale_y_continuous(breaks = c(0,1, 2), limits = c(0, 2))
+      Common_name == "Antarctic\nGiant Petrel" ~ scale_y_continuous(breaks = c(0,1, 2), limits = c(0, 2)),
+      Common_name == "Macaroni Penguin" ~ scale_y_continuous(breaks = c(0,1), limits = c(0, 2))
+      
       ))
     
 Bird_plot
@@ -1011,7 +1020,7 @@ geom_col()+
 # Critically Endangered, Endagered, or Vulnerable
 
 
-# Seasnkae
+# Seasnake
 ```{r}
 Seasnake_Plot <- NTI_SPRAT %>% 
   filter(Group %in% c("Seasnake", "Seasnakes")) %>% 
@@ -1027,7 +1036,7 @@ geom_col()+
         panel.grid.major.x = element_blank(),
                 panel.grid.minor = element_blank())+
  
-  labs(y= "Total Non-Target Interactions 2018-2024")+
+  labs(y= "Annual Non-Target Interactions")+
   facet_wrap(~Common_name, scales = "free_y", ncol=3, axes = "all")+
   #theme(legend.position = "none")+
   scale_fill_manual(values = fishery_cols)+
@@ -1037,7 +1046,7 @@ geom_col()+
   facetted_pos_scales(
     y = list(
       Common_name %in% small_panels ~
-        scale_y_continuous(breaks = c(0, 1), limits = c(0, 2)),
+        scale_y_continuous(breaks = c(0, 1), limits = c(0, 1.2)),
       Common_name == "Horned Seasnake" ~ scale_y_continuous(breaks = c(0, 1, 2), limits = c(0, 2))
       ))
 
@@ -1058,10 +1067,9 @@ geom_col()+
   theme_bw()+
   theme(title = element_text(size = 8),
         text = element_text(size = 8),
-        #axis.title.x = element_blank(),
         panel.grid.major.x = element_blank(),
-                panel.grid.minor = element_blank())+
-  labs(y= "Total Non-Target Interactions 2018-2024")+
+        panel.grid.minor = element_blank())+
+  labs(y= "Annual Non-Target Interactions")+
   facet_wrap(~Common_name, scales = "free_y", ncol=3, axes = "all")+
   #theme(legend.position = "none")+
   scale_fill_manual(values =fishery_cols)+
@@ -1071,13 +1079,81 @@ geom_col()+
   facetted_pos_scales(
     y = list(
       Common_name %in% small_panels ~
-        scale_y_continuous(breaks = c(0, 1), limits = c(0, 2)),
+        scale_y_continuous(breaks = c(0, 1), limits = c(0, 1.2)),
       Common_name == "Curviers Beaked Whale" ~
-        scale_y_continuous(breaks = c(0, 1), limits = c(0, 2))
+        scale_y_continuous(breaks = c(0, 1), limits = c(0, 1.2))
     ))
 ```
 
+
+# Mammal Plot
+
 ```{r}
+Mammal_plot <- NTI_SPRAT %>% 
+  filter(Group %in% c("Dolphin/Whale", "Seals/Sea Lions")) %>% 
+  group_by(Common_name, Year, Fishery) %>% 
+  summarise(sum_total = sum(Individuals)) %>%
+  filter(Year > 2017) |> 
+  ggplot(aes(x=Year, y=sum_total, fill = Fishery))+
+geom_col()+
+  theme_bw()+
+  theme(title = element_text(size = 8),
+        text = element_text(size = 8),
+        panel.grid.major.x = element_blank(),
+        panel.grid.minor = element_blank())+
+  labs(y= "Annual Non-Target Interactions")+
+  facet_wrap(~Common_name, scales = "free_y", ncol=3, axes = "all")+
+  #theme(legend.position = "none")+
+  scale_fill_manual(values =fishery_cols)+
+  scale_x_continuous(
+    breaks = seq(2018, 2025, by = 2),   # set breaks to go by 2 years
+    labels = seq(2018, 2025, by = 2))+
+  facetted_pos_scales(
+    y = list(
+      Common_name %in% small_panels ~
+        scale_y_continuous(breaks = c(0, 1), limits = c(0, 1.2)),
+      Common_name == "Curviers Beaked Whale" ~
+        scale_y_continuous(breaks = c(0, 1), limits = c(0, 1.2))
+    ))
+
+Mammal_plot
+```
+
+
+```{r}
+# ggsave("sawfish_plot.png",
+#        plot = Sawfish_Plot,
+#        width = 120,
+#        height = 100,
+#        unit = "mm")
+
+ggsave("Elasmobranch.png",
+       plot = Elasmobranch_Plot,
+       width = 150,
+       height = 200,
+       unit = "mm")
+
+ggsave("Bird_plot.png",
+       plot = Bird_plot,
+       width = 150,
+       height = 230,
+       unit = "mm")
+
+ggsave("Seasnake.png",
+       plot = Seasnake_Plot,
+       width = 150,
+       height = 175,
+       unit = "mm")
+
+ggsave("Mammal.png",
+       plot = Mammal_plot,
+       width = 150,
+       height = 175,
+       unit = "mm")
+
+```
+
+```{r eval=FALSE}
 ggsave("Cetacean_plot.png",
        plot = Cetacean_plot,
        width = 130,
@@ -1122,7 +1198,7 @@ geom_col()+
   facetted_pos_scales(
     y = list(
       Common_name %in% small_panels ~
-        scale_y_continuous(breaks = c(0, 1), limits = c(0, 2))
+        scale_y_continuous(breaks = c(0, 1), limits = c(0, 1.2))
     ))
 
 
