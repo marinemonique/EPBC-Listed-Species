@@ -1121,6 +1121,35 @@ Mammal_plot
 
 
 ```{r}
+Seahorse_plot <- NTI_SPRAT %>% 
+  filter(Group == "Seahorses_Pipefish") %>% 
+  group_by(Common_name, Year, Fishery) %>% 
+  summarise(sum_total = sum(Individuals)) %>%
+  filter(Year > 2017) |> 
+  ggplot(aes(x=Year, y=sum_total, fill = Fishery))+
+geom_col()+
+  theme_bw()+
+  theme(title = element_text(size = 8),
+        text = element_text(size = 8),
+        panel.grid.major.x = element_blank(),
+        panel.grid.minor = element_blank())+
+  labs(y= "Annual Non-Target Interactions")+
+  facet_wrap(~Common_name, scales = "free_y", ncol=3, axes = "all")+
+  #theme(legend.position = "none")+
+  scale_fill_manual(values =fishery_cols)+
+  scale_x_continuous(
+    breaks = seq(2018, 2025, by = 2),   # set breaks to go by 2 years
+    labels = seq(2018, 2025, by = 2))+
+  facetted_pos_scales(
+    y = list(
+      Common_name == "Straightstick Pipefish" ~
+        scale_y_continuous(breaks = c(0, 1, 2), limits = c(0, 2.2))
+    ))
+
+Seahorse_plot
+```
+
+```{r}
 # ggsave("sawfish_plot.png",
 #        plot = Sawfish_Plot,
 #        width = 120,
@@ -1149,6 +1178,12 @@ ggsave("Mammal.png",
        plot = Mammal_plot,
        width = 169,
        height = 175,
+       unit = "mm")
+
+ggsave("Seahorse.png",
+       plot = Seahorse_plot,
+       width = 169,
+       height = 90,
        unit = "mm")
 
 ```
@@ -1239,6 +1274,15 @@ ggsave("Figure 3.png",
 ```
 Consistently, the seasnakes aren't identified, particularly in the NPF
 
+```{r}
+NTI_SPRAT %>% 
+  filter(Common_name %in% c( #exclude because only one
+                            "Unidentified Cetacean",  "Unidentified Dolphin")) %>% 
+  group_by(Common_name) %>% 
+  summarise(sum_total = sum(Individuals))  
+```
+
+
 NPF has a lot of groups of organisms that aren't well identified (Turtles, sea horses, seasnakes, sawfish)
 
 
@@ -1269,7 +1313,6 @@ NTI_SPRAT |>
 NTI_SPRAT |> 
   filter(!Listing_summary %in% c("Endangered", "Vulnerable", "Cetacean", "Marine", "Critically Endangered", "Conservation Dependent", "Migratory")) |> 
   distinct(Common_name, Listing_summary)
-
 
 ```
 
@@ -1517,6 +1560,91 @@ NTI_SPRAT |>
   )
 ```
 
+## Turtles
+```{r}
+NTI_SPRAT |> 
+  filter(Group == "Turtle") |> 
+  group_by(Common_name, Fishery) |> 
+  summarise(
+    sum = sum(Individuals),
+  )
+
+NTI_SPRAT |> 
+  filter(Group == "Turtle") |> 
+  group_by(Common_name) |> 
+  summarise(
+    sum = sum(Individuals),
+  )
+```
+
+```{r}
+515/1665
+```
+
+## Marine Mammals Results
+
+```{r}
+NTI_SPRAT |> 
+  filter(Group %in% c("Dolphin/Whale", "Seals/Sea Lions")) |> 
+  group_by(Common_name) |> 
+  summarise(
+    sum = sum(Individuals)
+  )
+
+NTI_SPRAT |> 
+  filter(Group %in% c("Dolphin/Whale", "Seals/Sea Lions")) |> 
+  group_by(Group) |> 
+  summarise(
+    sum = sum(Individuals)
+  )
+
+643/1711 #sealions/seals unidentified proportion
+
+184/464 #unidentified cetacean
+
+NTI_SPRAT |> 
+  filter(Group %in% c("Dolphin/Whale", "Seals/Sea Lions")) |> 
+  group_by(Common_name, Fishery, Year) |> 
+  summarise(
+    sum = sum(Individuals)
+  )
+
+#Fishery of these
+NTI_SPRAT |> 
+  filter(Group %in% c("Dolphin/Whale", "Seals/Sea Lions")) |> 
+  group_by(Group, Fishery) |> 
+  summarise(
+    sum = sum(Individuals)
+  )
+```
+
+## Birds
+```{r}
+NTI_SPRAT |> 
+  filter(Group == "Bird") |> 
+  group_by(Common_name, Fishery) |> 
+  summarise(
+    sum = sum(Individuals)
+  )
+
+NTI_SPRAT |> 
+  filter(Group == "Bird") |> 
+  group_by(Common_name) |> 
+  summarise(
+    sum = sum(Individuals)
+  )
+
+996/1297
+
+NTI_SPRAT |> 
+  filter(Group == "Bird") |> 
+  group_by(Common_name) |> 
+  summarise(
+    n()
+  )
+```
+
+
 #### Listing levels
 ```{r}
 NTI_SPRAT |> 
@@ -1629,11 +1757,60 @@ ggsave("Shortfin.png",
        width = 89,
        height = 75,
        unit = "mm")
+
+# Shortfin mako 2018-2020, versus 2022-2024
+
+NTI_SPRAT |> 
+  filter(Common_name == "Shortfin Mako") |> 
+  # group_by(Year) |> 
+  filter(Year %in% c("2018", "2019", "2020")) |> 
+  summarise(
+    NTI = sum(Individuals)
+  )
+
+NTI_SPRAT |> 
+  filter(Common_name == "Shortfin Mako") |> 
+  # group_by(Year) |> 
+  filter(Year %in% c("2022", "2023", "2024")) |> 
+  summarise(
+    NTI = sum(Individuals)
+  )
+
 ```
 
 ```{r}
 94896/110110
 ```
+
+```{r}
+Turtles <- NTI_SPRAT |> 
+  filter(Group == "Turtle") |> 
+  group_by(Year, Fishery, Fate) |> 
+  summarise(
+    NTI = sum(Individuals)
+  ) |> 
+  ggplot(aes(x=Year, y=NTI, fill = Fate))+
+  geom_col(position = "dodge")+
+  scale_fill_manual(values = c("greenyellow",  "tomato3", "orange", "steelblue1"))+
+  theme_bw()+
+  theme(panel.grid.major.x = element_blank(),
+        panel.grid.minor = element_blank(),
+        text = element_text(size =8),
+        title = element_text(size =8),
+        legend.position = "bottom"
+        )+
+  facet_wrap(~Fishery, scales = "free_y")+
+  scale_x_continuous(
+    breaks = seq(2018, 2025, by = 2),   # set breaks to go by 2 years
+    labels = seq(2018, 2025, by = 2))+
+  labs(y= "Non-target interactions with\nTurtles",
+       fill = "Fate")+
+  guides(
+     fill = guide_legend(ncol = 2, byrow = TRUE)
+   )
+Turtles
+```
+
 
 Mean no. sealions not identified
 ```{r}
@@ -1650,9 +1827,56 @@ NTI_SPRAT |>
     )
 ```
 
+Mean no. cetaceans not identified
+
+```{r}
+NTI_SPRAT |> 
+  filter(Common_name == "Unidentified Cetacean") |> 
+   group_by(Year) |> 
+  summarise(
+    non.target.interactions = sum(Individuals)
+  ) |> 
+  ungroup() |> 
+  summarise(
+    mean = mean(non.target.interactions),
+    se = sd(non.target.interactions)/(n()^0.5)
+    )
+```
+
 ```{r}
 2038/6609
 ```
+
+```{r}
+SL <- NTI_SPRAT |> 
+  filter(Group == "Seals/Sea Lions") |> 
+  group_by(Year, Common_name,Fate) |> 
+  summarise(
+    NTI = sum(Individuals)
+  ) |> 
+  ggplot(aes(x=Year, y=NTI, fill = Fate))+
+  geom_col(position = "dodge")+
+  scale_fill_manual(values = c("greenyellow",  "tomato3", "orange", "steelblue1"))+
+  theme_bw()+
+  theme(panel.grid.major.x = element_blank(),
+        panel.grid.minor = element_blank(),
+        text = element_text(size =8),
+        title = element_text(size =8),
+        legend.position = "bottom"
+        )+
+  facet_wrap(~Common_name, scales = "free_y")+
+  scale_x_continuous(
+    breaks = seq(2018, 2025, by = 2),   # set breaks to go by 2 years
+    labels = seq(2018, 2025, by = 2))+
+  labs(y= "Non-target interactions with\nPinnipeds",
+       fill = "Fate")+
+  guides(
+     fill = guide_legend(ncol = 2, byrow = TRUE)
+   )
+SL
+```
+
+
 
 ```{r}
 NTI_SPRAT |> 
