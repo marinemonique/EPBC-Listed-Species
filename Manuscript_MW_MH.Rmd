@@ -1304,6 +1304,36 @@ NTI_SPRAT |>
   labs(y= "Non-Target Interactions")
 ```
 
+```{r}
+NTI_SPRAT |> 
+  filter(Common_name == "Shortfin Mako") |> 
+  group_by(Fishery, Year, Common_name) |> 
+  summarise(
+    total = sum(Individuals)
+  ) 
+
+NTI_SPRAT |> 
+  filter(Common_name == "Shortfin Mako") |> 
+  group_by(Fishery, Common_name) |> 
+  summarise(
+    total = sum(Individuals)
+  ) 
+
+NTI_SPRAT |> 
+  filter(Common_name == "Shortfin Mako") |> 
+  group_by(Year, Fishery,  Common_name) |> 
+  summarise(
+    total = sum(Individuals)
+  ) 
+
+NTI_SPRAT |> 
+  filter(Common_name == "Shortfin Mako") |> 
+  group_by(Year,  Common_name) |> 
+  summarise(
+    total = sum(Individuals),
+    n = n_distinct(Fishery)
+  ) 
+```
 
  - Perhaps if the animals are dead, we could take the time to actually identify them? 
 
@@ -1612,7 +1642,14 @@ NTI_SPRAT |>
 #Fishery of these
 NTI_SPRAT |> 
   filter(Group %in% c("Dolphin/Whale", "Seals/Sea Lions")) |> 
-  group_by(Group, Fishery) |> 
+  group_by(Fishery, Group) |> 
+  summarise(
+    sum = sum(Individuals)
+  )
+
+NTI_SPRAT |> 
+  filter(Group %in% c("Dolphin/Whale", "Seals/Sea Lions")) |> 
+  group_by(Common_name) |> 
   summarise(
     sum = sum(Individuals)
   )
