@@ -37,6 +37,8 @@ Non_Target_Interactions_MWHITE |>
 
 # Need to order fisheries ETBF, NPF, SESSF, WTBF, SPF, HIMIF, TST, MITF, HSF, GABF, CCAMLR, CSF,
 
+Non_Target_Interactions_MWHITE |> distinct(Common_name)
+
 ```
 
 
@@ -143,26 +145,75 @@ NTI_SPRAT <- NTI_SPRAT %>%
   mutate(
     Common_name = case_when(
       Common_name == "Black Browed Albatross" ~ "Black-browed\nAlbatross",
-      Common_name == "Southern Royal Albatross" ~ "Southern Royal\nAlbatross",
+      Common_name == "Southern Royal Albatross" ~ "Southern Royal\nAlbatross", #check convention of common names
       Common_name == "Wandering Albatross" ~ "Wandering\nAlbatross",
-      Common_name == "Flesh Footed Shearwater" ~ "Flesh-Footed\nShearwater",
-      Common_name ==  "Southern Elephant Seal" ~ "Southern\nElephant Seal",
-      Common_name == "Short Tail Shearwater" ~ "Short Tail\nShearwater",
-      Common_name == "White Chinned Petrel" ~ "White-Chinned\nPetrel",
-      Common_name == "Porbeagle"~ "Porbeagle Shark",
-      Common_name =="Unidentified Seals and Sea lions"~ "Unidentified Fur Seal\nor Sea Lion",
+      Common_name == "Flesh Footed Shearwater" ~ "Flesh-footed\nShearwater",
+      Common_name ==  "Southern Elephant Seal" ~ "Southern\nElephant seal",
+      Common_name == "Short Tail Shearwater" ~ "Short-tailed\nShearwater",
+      Common_name == "Southern Giant Petrel" ~ "Southern Giant Petrel",
+      Common_name == "White Chinned Petrel" ~ "White-chinned\nPetrel",
+      Common_name == "Porbeagle"~ "Porbeagle",
+      Common_name =="Unidentified Seals and Sea lions"~ "Unidentified fur seal\nor sea lion", # Maybe lower case all the way
       Common_name == "Unidentified Whales" ~ "Unidentified Cetacean",
       Common_name == "Unidentified Whale" ~ "Unidentified Cetacean",
       Common_name == "Unidentified Dolphin" ~ "Unidentified Cetacean",
       Common_name == "Unidentified Dolphins" ~ "Unidentified Cetacean",
-      Common_name == "Unidentified Seasnakes"~"Unidentified Seasnake",
-      Common_name == "Unidentified Turtles"~ "Unidentified Turtle",
-      Common_name == "Unidentified Birds"~ "Unidentified Bird",
-      Common_name == "Unidentified Seahorse or Pipefish" ~ "Unidentified Seahorse\nor Pipefish",
-      Common_name == "Wilsons Storm Petrel"~ "Wilsons Storm\nPetrel",
-      Common_name == "Antartic Giant Petrel" ~ "Antarctic\nGiant Petrel",
-      Common_name == "Antartic Sleeper Shark" ~ "Antarctic\nSleeper Shark",
+      Common_name == "Unidentified Seasnakes"~"Unidentified seasnake", # convention
+      Common_name == "Unidentified Turtles"~ "Unidentified turtle",
+      Common_name == "Unidentified Birds"~ "Unidentified bird",
+      Common_name == "Unidentified Seahorse or Pipefish" ~ "Unidentified seahorse\nor pipefish",
+      Common_name == "Wilsons Storm Petrel"~ "Wilson's\n Storm-Petrel",
+      Common_name == "Antartic Giant Petrel" ~ "Antarctic Petrel",
+      Common_name == "Antartic Sleeper Shark" ~ "Antarctic\nSleeper shark",
       Common_name == "Nothern Giant Petrel" ~ "Northern Giant Petrel",
+      Common_name == "Manta Ray" ~ "Unidentified ray",
+      Common_name == "Great Winged Petrel" ~ "Great-winged Petrel",
+      Common_name == "Long Fin Pilot Whale" ~ "Long-finned\nPilot whale",
+      Common_name == "Short Fin Pilot Whale" ~ "Short-finned\nPilot whale",
+      Common_name == "Oceanic White Tip Shark" ~ "Oceanic whitetip shark",
+      Common_name == "Dusky Whaler Shark" ~ "Dusky Whaler",
+      Common_name == "Red-Faced Cormorant" ~ "Red-faced Cormorant",
+      Common_name == "Killer Whales" ~ "Killer whale",
+      Common_name == "Dwarf Sawfish" ~ "Dwarf sawfish",
+      Common_name == "Narrow Sawfish" ~ "Narrow sawfish",
+      Common_name == "Freshwater Sawfish" ~ "Freshwater sawfish",
+      Common_name == "Green Sawfish" ~ "Green sawfish",
+      Common_name == "Narrow Sawfish" ~ "Narrow sawfish",
+      Common_name == "Flatback Turtle" ~ "Flatback turtle",
+      Common_name == "Leatherback Turtle" ~ "Leatherback turtle",
+      Common_name == "Green Turtle" ~ "Green turtle",
+      Common_name == "Hawksbill Turtle" ~ "Hawksbill turtle",
+      Common_name == "Olive Ridley Turtle" ~ "Olive Ridley turtle",
+      Common_name == "Leatherback Turtle" ~ "Leatherback turtle",
+      Common_name == "Unidentified Sawfish" ~ "Unidentified sawfish",
+      Common_name == "Common Dolphin" ~ "Common dolphin",
+      Common_name == "Whale Shark" ~ "Whale shark",
+      Common_name == "Beaked Seasnake" ~ "Beaked seasnake",
+      Common_name == "Elegant Seasnake" ~ "Elegant seasnake",
+      Common_name == "Horned Seasnake" ~ "Horned seasnake",
+      Common_name == "Olive Seasnake" ~ "Olive seasnake",
+      Common_name == "Horned Seasnake" ~ "Horned seasnake",
+      Common_name == "Olive-headed Seasnake" ~ "Olive-headed seasnake",
+      Common_name == "Ornate Seasnake" ~ "Ornate seasnake",
+      Common_name == "Pacific Seasnake" ~ "Pacific seasnake",
+      Common_name == "Spine-bellied Seasnake" ~ "Spine-bellied seasnake",
+      Common_name == "Yellow-bellied Seasnake" ~ "Yellow-bellied seasnake",
+      Common_name == "Dubois Seasnake" ~ "Dubois seasnake",
+      Common_name == "Mosaic Seasnake" ~ "Mosaic seasnake",
+      Common_name == "Stokes Seasnake" ~ "Stokes seasnake",
+      Common_name == "Winghead Shark" ~ "Winghead shark",
+      Common_name == "Australian Fur Seal" ~ "Australian fur seal",
+      Common_name == "New Zealand Fur Seal" ~ "New Zealand fur seal",
+      Common_name == "Humpback Whale" ~ "Humpback whale",
+      Common_name == "Bottlenose Dolphin" ~ "Bottlenose dolphin",
+      Common_name == "Silky Shark" ~ "Silky shark",
+      Common_name == "White Shark" ~ "White shark",
+      Common_name == "Basking Shark" ~ "Basking shark",
+      Common_name == "Southern Sleeper Shark" ~ "Southern Sleeper shark",
+      Common_name == "Unidentified Shark" ~ "Unidentified shark",
+      Common_name == "Curviers Beaked Whale" ~ "Curvier's beaked whale",
+      Common_name == "White-faced Storm Petrel"~ "White-faced\n Storm-Petrel",
+      
       TRUE ~ Common_name
     )
   )
@@ -188,6 +239,10 @@ mutate(
 
 # write.csv(NTI_SPRAT, file = "NTI_SPRAT.csv")
 ```
+```{r}
+NTI_SPRAT |> distinct(Common_name)
+```
+
 
 Interactions per Year (pooled fisheries)
 ```{r}
@@ -1974,5 +2029,15 @@ NTI_SPRAT |>
   summarise(
     nti = sum(Individuals)
   )
+```
+
+Check figure 1 and 2 only included in one category
+
+```{r}
+Supp_Table<- NTI_SPRAT |> 
+  select(`Scientific Name`, Common_name, `EPBC Threat Status`, `EPBC Act Migratory`, `Marine Status`, Cetacean, Listing_summary) |> 
+  distinct(`Scientific Name`, Common_name, `EPBC Threat Status`, `EPBC Act Migratory`, `Marine Status`, Cetacean, Listing_summary) |> 
+  write.csv("Supplementary_Table_Listing.csv")
+
 ```
 
