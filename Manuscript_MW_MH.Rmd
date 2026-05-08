@@ -144,14 +144,14 @@ NTI_SPRAT <- read_excel("NTI_SPRAT.xlsx")
 NTI_SPRAT <- NTI_SPRAT %>%
   mutate(
     Common_name = case_when(
-      Common_name == "Black Browed Albatross" ~ "Black-browed\nAlbatross",
-      Common_name == "Southern Royal Albatross" ~ "Southern Royal\nAlbatross", #check convention of common names
-      Common_name == "Wandering Albatross" ~ "Wandering\nAlbatross",
-      Common_name == "Flesh Footed Shearwater" ~ "Flesh-footed\nShearwater",
+      Common_name == "Black Browed Albatross" ~ "Black-browed\nalbatross",
+      Common_name == "Southern Royal Albatross" ~ "Southern Royal\nalbatross", #check convention of common names
+      Common_name == "Wandering Albatross" ~ "Wandering\nalbatross",
+      Common_name == "Flesh Footed Shearwater" ~ "Flesh-footed\nshearwater",
       Common_name ==  "Southern Elephant Seal" ~ "Southern\nElephant seal",
-      Common_name == "Short Tail Shearwater" ~ "Short-tailed\nShearwater",
-      Common_name == "Southern Giant Petrel" ~ "Southern Giant Petrel",
-      Common_name == "White Chinned Petrel" ~ "White-chinned\nPetrel",
+      Common_name == "Short Tail Shearwater" ~ "Short-tailed\nshearwater",
+      Common_name == "Southern Giant Petrel" ~ "Southern Giant petrel",
+      Common_name == "White Chinned Petrel" ~ "White-chinned\npetrel",
       Common_name == "Porbeagle"~ "Porbeagle",
       Common_name =="Unidentified Seals and Sea lions"~ "Unidentified fur seal\nor sea lion", # Maybe lower case all the way
       Common_name == "Unidentified Whales" ~ "Unidentified Cetacean",
@@ -162,18 +162,19 @@ NTI_SPRAT <- NTI_SPRAT %>%
       Common_name == "Unidentified Turtles"~ "Unidentified turtle",
       Common_name == "Unidentified Birds"~ "Unidentified bird",
       Common_name == "Unidentified Seahorse or Pipefish" ~ "Unidentified seahorse\nor pipefish",
-      Common_name == "Wilsons Storm Petrel"~ "Wilson's\n Storm-Petrel",
-      Common_name == "Antartic Giant Petrel" ~ "Antarctic Petrel",
+      Common_name == "Wilsons Storm Petrel"~ "Wilson's\n Storm-petrel",
+      Common_name == "Antartic Giant Petrel" ~ "Antarctic petrel",
       Common_name == "Antartic Sleeper Shark" ~ "Antarctic\nSleeper shark",
-      Common_name == "Nothern Giant Petrel" ~ "Northern Giant Petrel",
+      Common_name == "Nothern Giant Petrel" ~ "Northern giant petrel",
       Common_name == "Manta Ray" ~ "Unidentified ray",
-      Common_name == "Great Winged Petrel" ~ "Great-winged Petrel",
+      Common_name == "Great Winged Petrel" ~ "Great-winged petrel",
       Common_name == "Long Fin Pilot Whale" ~ "Long-finned\nPilot whale",
       Common_name == "Short Fin Pilot Whale" ~ "Short-finned\nPilot whale",
       Common_name == "Oceanic White Tip Shark" ~ "Oceanic whitetip shark",
-      Common_name == "Dusky Whaler Shark" ~ "Dusky Whaler",
-      Common_name == "Red-Faced Cormorant" ~ "Red-faced Cormorant",
+      Common_name == "Dusky Whaler Shark" ~ "Dusky Whaler shark",
+      Common_name == "Red-Faced Cormorant" ~ "Red-faced cormorant",
       Common_name == "Killer Whales" ~ "Killer whale",
+      Common_name == "False Killer Whale" ~ "False killer whale",
       Common_name == "Dwarf Sawfish" ~ "Dwarf sawfish",
       Common_name == "Narrow Sawfish" ~ "Narrow sawfish",
       Common_name == "Freshwater Sawfish" ~ "Freshwater sawfish",
@@ -213,7 +214,10 @@ NTI_SPRAT <- NTI_SPRAT %>%
       Common_name == "Unidentified Shark" ~ "Unidentified shark",
       Common_name == "Curviers Beaked Whale" ~ "Curvier's beaked whale",
       Common_name == "White-faced Storm Petrel"~ "White-faced\n Storm-Petrel",
-      
+      Common_name == "Straightstick Pipefish"~ "Straightstick pipefish",
+      Common_name == "Scalloped Hammerhead"~ "Scalloped hammerhead",
+      Common_name == "Grey Nurse Shark"~ "Grey nurse shark",
+      Common_name == "Australian Sealion"~ "Australian sea lion",
       TRUE ~ Common_name
     )
   )
