@@ -259,6 +259,7 @@ mutate(
   )
 
 #write.csv(NTI_SPRAT, file = "NTI_SPRAT.csv")
+NTI_SPRAT <- read_csv("NTI_SPRAT.csv")
 ```
 ```{r}
 NTI_SPRAT |> distinct(Common_name)
@@ -297,8 +298,8 @@ Sp_filter <- NTI_SPRAT |>
   group_by(Common_name) |> 
   summarise(
     n= n()
-   ) |>  #87 groupings
-  filter(n>1) |> #87 to 65 groups
+   ) |>  #85 groupings
+  filter(n>1) |> #87 to 63 groups
   pull(Common_name)
 
 NTI_SPRAT_clean <- NTI_SPRAT |> 
@@ -321,8 +322,8 @@ figure_1 <- Non_Target_Interactions_MWHITE %>%
     x = Year,
     y = Total,
     colour = Fishery,
-    linetype = Fishery        # ✅ REQUIRED
-  )) +
+    linetype = Fishery
+    )) +
   geom_point() +
   geom_line() +
   scale_y_continuous(breaks = seq(0, 16000, by = 2000)) +
@@ -1292,14 +1293,14 @@ geom_col()+
     y = list(
       Common_name %in% small_panels ~
         scale_y_continuous(breaks = c(0, 1), limits = c(0, 1.2)),
-      Common_name == "Southern Giant Petrel" ~
+      Common_name == "Southern giant petrel" ~
         scale_y_continuous(breaks = c(0, 1, 2), limits = c(0, 3)),
-      Common_name == "Grey-headed Albatross" ~
+      Common_name == "Grey-headed albatross" ~
         scale_y_continuous(breaks = c(0, 1, 2), limits = c(0, 3)),
-      Common_name == "Little Penguin" ~
+      Common_name == "Little penguin" ~
         scale_y_continuous(breaks = c(0, 2, 4, 6, 8, 10), limits = c(0, 10)),
-      Common_name == "Antarctic\nGiant Petrel" ~ scale_y_continuous(breaks = c(0,1, 2), limits = c(0, 2)),
-      Common_name == "Macaroni Penguin" ~ scale_y_continuous(breaks = c(0,1), limits = c(0, 1.2))
+      Common_name == "Antarctic\ngiant petrel" ~ scale_y_continuous(breaks = c(0,1, 2), limits = c(0, 2)),
+      Common_name == "Macaroni penguin" ~ scale_y_continuous(breaks = c(0,1), limits = c(0, 1.2))
       
       ))
     
@@ -1310,12 +1311,11 @@ Albatross, Shearwaters
 
 ```{r}
 # Shortfin Mako
-Non_Target_Interactions_MWHITE %>% 
-  filter(Common_name %in% c("Shortfin Mako")) %>% 
+NTI_SPRAT %>% 
+  filter(Common_name %in% c("Shortfin mako")) %>% 
   filter(Year > 2017) |> 
   ggplot(aes(x=Year, y=Individuals, fill = Fishery))+
 geom_col()+
-  
   theme_classic()+
   labs(y= "Total Non-Target Interactions 2018-2024")+
   facet_wrap(~Common_name, scales = "free_y", ncol=2, axes = "all")+
@@ -1397,7 +1397,7 @@ geom_col()+
     y = list(
       Common_name %in% small_panels ~
         scale_y_continuous(breaks = c(0, 1), limits = c(0, 1.2)),
-      Common_name == "Horned Seasnake" ~ scale_y_continuous(breaks = c(0, 1, 2), limits = c(0, 2))
+      Common_name == "Horned seasnake" ~ scale_y_continuous(breaks = c(0, 1, 2), limits = c(0, 2))
       ))
 
 Seasnake_Plot
@@ -1430,7 +1430,7 @@ geom_col()+
     y = list(
       Common_name %in% small_panels ~
         scale_y_continuous(breaks = c(0, 1), limits = c(0, 1.2)),
-      Common_name == "Curviers Beaked Whale" ~
+      Common_name == "Curviers beaked whale" ~
         scale_y_continuous(breaks = c(0, 1), limits = c(0, 1.2))
     ))
 ```
@@ -1462,7 +1462,7 @@ geom_col()+
     y = list(
       Common_name %in% small_panels ~
         scale_y_continuous(breaks = c(0, 1), limits = c(0, 1.2)),
-      Common_name == "Curviers Beaked Whale" ~
+      Common_name == "Curviers beaked whale" ~
         scale_y_continuous(breaks = c(0, 1), limits = c(0, 1.2))
     ))
 
@@ -1492,7 +1492,7 @@ geom_col()+
     labels = seq(2018, 2025, by = 2))+
   facetted_pos_scales(
     y = list(
-      Common_name == "Straightstick Pipefish" ~
+      Common_name == "Straightstick pipefish" ~
         scale_y_continuous(breaks = c(0, 1, 2), limits = c(0, 2.2))
     ))
 
@@ -1559,10 +1559,14 @@ NTI_SPRAT |>
 ```
 
 ```{r}
+NTI_SPRAT |> filter(Group == "")
+```
+
+```{r}
 Fig.3 <- NTI_SPRAT %>% 
-  filter(Common_name %in% c("Unidentified Sawfish", "Unidentified Turtle", "Unidentified Fur Seal\nor Sea Lion",
-                            "Unidentified Shark", #exclude because only one
-                            "Unidentified Cetacean", "Unidentified Bird", "Unidentified Dolphin", "Unidentified Seasnake", "Unidentified Seahorse\nor Pipefish")) %>% 
+  filter(Common_name %in% c("Unidentified sawfish", "Unidentified turtle", "Unidentified fur seal\nor sea lion", "Unidentified fur seal\nor sea lion", "Unidentified fur seal\r\nor sea lion",
+                            "Unidentified shark", #exclude because only one
+                            "Unidentified Cetacean", "Unidentified bird", "Unidentified dolphin", "Unidentified seasnake", "Unidentified seahorse\nor pipefish", "Unidentified seahorse\r\nor pipefish")) %>% 
   group_by(Common_name, Year, Fishery) %>% 
   summarise(sum_total = sum(Individuals)) %>%
   filter(Year > 2017) |> 
@@ -1585,7 +1589,7 @@ geom_col()+
       Common_name %in% small_panels ~
         scale_y_continuous(breaks = c(0, 1), limits = c(0, 1.2))
     ))
-
+Fig.3
 
 ggsave("Figure 3.png",
        plot = Fig.3,
@@ -1639,7 +1643,7 @@ NPF has a lot of groups of organisms that aren't well identified (Turtles, sea h
 # Shortfin Mako
 ```{r}
 NTI_SPRAT |> 
-  filter(Common_name == "Shortfin Mako") |> 
+  filter(Common_name == "Shortfin mako") |> 
   group_by(Fishery, Year, Common_name) |> 
   summarise(
     total = sum(Individuals)
@@ -1656,28 +1660,28 @@ NTI_SPRAT |>
 
 ```{r}
 NTI_SPRAT |> 
-  filter(Common_name == "Shortfin Mako") |> 
+  filter(Common_name == "Shortfin mako") |> 
   group_by(Fishery, Year, Common_name) |> 
   summarise(
     total = sum(Individuals)
   ) 
 
 NTI_SPRAT |> 
-  filter(Common_name == "Shortfin Mako") |> 
+  filter(Common_name == "Shortfin mako") |> 
   group_by(Fishery, Common_name) |> 
   summarise(
     total = sum(Individuals)
   ) 
 
 NTI_SPRAT |> 
-  filter(Common_name == "Shortfin Mako") |> 
+  filter(Common_name == "Shortfin mako") |> 
   group_by(Year, Fishery,  Common_name) |> 
   summarise(
     total = sum(Individuals)
   ) 
 
 NTI_SPRAT |> 
-  filter(Common_name == "Shortfin Mako") |> 
+  filter(Common_name == "Shortfin mako") |> 
   group_by(Year,  Common_name) |> 
   summarise(
     total = sum(Individuals),
@@ -2082,7 +2086,7 @@ NTI_SPRAT  |>
 
 ```{r}
 NTI_SPRAT |> 
-  filter(Common_name == "Shortfin Mako") |> 
+  filter(Common_name == "Shortfin mako") |> 
   group_by(Fishery) |> 
   summarise(
     NTI = sum(Individuals)
@@ -2092,7 +2096,7 @@ NTI_SPRAT |>
 ETBF_SF <- 5424/6763*100
 
 NTI_SPRAT |> 
-  filter(Common_name == "Shortfin Mako") |> 
+  filter(Common_name == "Shortfin mako") |> 
   group_by(Year) |> 
   summarise(
     NTI = sum(Individuals)
@@ -2101,7 +2105,7 @@ NTI_SPRAT |>
 2373+1883+1436
 
 NTI_SPRAT |> 
-  filter(Common_name == "Shortfin Mako",
+  filter(Common_name == "Shortfin mako",
          Year %in% c("2018", "2019", "2020"),
          Fate %in% c("Dead", "Unknown")) |> 
   group_by(Fate) |> 
@@ -2115,7 +2119,7 @@ NTI_SPRAT |>
 
 ```{r}
 SF <- NTI_SPRAT |> 
-  filter(Common_name == "Shortfin Mako") |> 
+  filter(Common_name == "Shortfin mako") |> 
   group_by(Year, Fate) |> 
   summarise(
     NTI = sum(Individuals)
@@ -2133,7 +2137,7 @@ SF <- NTI_SPRAT |>
   scale_x_continuous(
     breaks = seq(2018, 2025, by = 2),   # set breaks to go by 2 years
     labels = seq(2018, 2025, by = 2))+
-  labs(y= "Non-target interactions with\nShortfin Mako sharks",
+  labs(y= "Shortfin mako non-target\ninteractions",
        fill = "Fate")+
   guides(
      fill = guide_legend(ncol = 2, byrow = TRUE)
