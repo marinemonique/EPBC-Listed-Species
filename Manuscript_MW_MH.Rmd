@@ -261,10 +261,13 @@ mutate(
 #write.csv(NTI_SPRAT, file = "NTI_SPRAT.csv")
 NTI_SPRAT <- read_csv("NTI_SPRAT.csv")
 ```
+
 ```{r}
 NTI_SPRAT |> distinct(Common_name)
 ```
 
+84-8 is the number of species included
+76
 
 Interactions per Year (pooled fisheries)
 ```{r}
@@ -436,8 +439,31 @@ NTI_SPRAT |>
     species = n_distinct(Common_name)
   )
 
+8+1+1+9+19+15+16
 ```
 
+
+```{r}
+NTI_SPRAT |> 
+  filter(!Listing_summary %in% c("Vulnerable", "Critically Endangered", "Conservation Dependent", "Endangered", "Migratory", "Marine", "Cetacean", "No Information on SPRAT database", "State Listed Endangered", "State Listed Rare", "State Listed Vulnerable")) |> 
+  distinct(Common_name)
+```
+
+Dusky whaler is on SPRAT database but has no EPBC listing?
+
+```{r proportion of species that were classified as a category}
+NTI_SPRAT |> 
+  group_by(Listing_summary) |> 
+  summarise(
+    species = n_distinct(Common_name)
+  ) |> 
+  ungroup() |> 
+  group_by(Listing_summary) |> 
+  summarise(
+    proportion = species/69*100,
+    proportion_inc_state = species/76*100,
+  )
+```
 
 
 ```{r}
