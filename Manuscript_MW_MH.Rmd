@@ -164,7 +164,7 @@ NTI_SPRAT <- NTI_SPRAT %>%
       Common_name == "Unidentified Seahorse or Pipefish" ~ "Unidentified seahorse\nor pipefish",
       Common_name == "Wilsons Storm Petrel"~ "Wilson's\n storm-petrel",
       Common_name == "Antartic Giant Petrel" ~ "Antarctic petrel",
-      Common_name == "Antartic Sleeper Shark" ~ "Antarctic\nsleeper shark",
+      Common_name == "Antartic Sleeper Shark" ~ "Southern sleeper shark",
       Common_name == "Nothern Giant Petrel" ~ "Northern giant petrel",
       Common_name == "Manta Ray" ~ "Unidentified ray",
       Common_name == "Great Winged Petrel" ~ "Great-winged petrel",
