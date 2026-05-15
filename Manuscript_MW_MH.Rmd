@@ -153,7 +153,7 @@ NTI_SPRAT <- NTI_SPRAT %>%
       Common_name == "Southern Giant Petrel" ~ "Southern giant petrel",
       Common_name == "White Chinned Petrel" ~ "White-chinned\npetrel",
       Common_name == "Porbeagle"~ "Porbeagle",
-      Common_name =="Unidentified Seals and Sea lions"~ "Unidentified fur seal\nor sea lion", # Maybe lower case all the way
+      Common_name =="Unidentified Seals and Sea lions"~ "Unidentified pinniped", # Maybe lower case all the way
       Common_name == "Unidentified Whales" ~ "Unidentified Cetacean",
       Common_name == "Unidentified Whale" ~ "Unidentified Cetacean",
       Common_name == "Unidentified Dolphin" ~ "Unidentified Cetacean",
@@ -560,13 +560,13 @@ small_panels <- c(
   "Unidentified shark",
   "Unidentified whale",
   "Australian sealion",
-  "Southern royal\nalbatross",
-  "Whale Shark",
+  "Southern royal\r\nalbatross",
+  "Whale shark",
   "Cape petrel",
   "Basking shark",
   "Curviers beaked whale",
   "Dubois seasnake",
-  "Great winged petrel",
+  "Great-winged petrel",
   "Mosaic seasnake",
   "Macaroni pengiin",
   "Providence petrel",
@@ -576,14 +576,15 @@ small_panels <- c(
   "Sooty shearwater",
   "Beaked seasnake",
   "Southern right whale",
-  "Southern sleeper shark",
+  #"Southern sleeper shark",
   "Bullers albatross",
   "Storm petrel",
-  "White-faced\n storm petrel",
+  "White-faced\n storm-petrel",
   "Imperial shag",
   "Grey petrel",
   "Northern giant petrel",
-  "Olive seasnake"
+  "Olive seasnake",
+  "Australian sea lion"
   
 )
 
@@ -665,7 +666,7 @@ labs(y= "Cumulative non-target\ninteractions",
     labels = seq(2012, 2026, by = 2))+
    facetted_pos_scales(
   y = list(
-    Common_name =="Southern royal\nalbatross" ~
+    Common_name =="Southern royal\r\nalbatross" ~
       scale_y_continuous(breaks = c(0, 1), limits = c(0, 1.2)),
     Common_name =="Whale shark" ~
       scale_y_continuous(breaks = c(0, 1), limits = c(0, 1.2)),
@@ -823,7 +824,7 @@ labs(y= "Cumulative non-target\ninteractions",
     y = list(
       Common_name %in% small_panels ~
         scale_y_continuous(breaks = c(0, 1), limits = c(0, 1.2)),
-      Common_name == "Antarctic\nGiant Petrel" ~ scale_y_continuous(breaks = c(0, 1), limits = c(0, 1.2))
+      Common_name == "Antarctic petrel" ~ scale_y_continuous(breaks = c(0, 1, 2), limits = c(0, 2.05))
     ))
 
 Marine_Plot
@@ -943,7 +944,7 @@ labs(y= "Cumulative non-target\ninteractions",
     labels = seq(2012, 2026, by = 2))+
    facetted_pos_scales(
   y = list(
-    Common_name =="Southern royal\nalbatross" ~
+    Common_name =="Southern royal\r\nalbatross" ~
       scale_y_continuous(breaks = c(0, 1), limits = c(0, 1.2)),
     Common_name =="Whale shark" ~
       scale_y_continuous(breaks = c(0, 1), limits = c(0, 1.2)),
@@ -1084,7 +1085,7 @@ labs(y= "Cumulative non-target\ninteractions",
     y = list(
       Common_name %in% small_panels ~
         scale_y_continuous(breaks = c(0, 1), limits = c(0, 1.2)),
-      Common_name == "Antarctic\nGiant Petrel" ~ scale_y_continuous(breaks = c(0, 1), limits = c(0, 1.2))
+      Common_name == "Antarctic petrel" ~ scale_y_continuous(breaks = c(0, 2), limits = c(0, 2.05))
     ))
 
 Marine_Plot_all
@@ -1113,7 +1114,7 @@ labs(y= "Cumulative non-target\ninteractions", title = "Cetacean")+
     labels = seq(2012, 2026, by = 2))+
   facetted_pos_scales(
     y = list(
-      Common_name == "Bottlenose Dolphin" ~
+      Common_name == "Bottlenose dolphin" ~
         scale_y_continuous(breaks = c(0, 3, 6), limits = c(0, 8))
     )
   )
@@ -1139,7 +1140,7 @@ geom_col()+
         #axis.title.x = element_blank(),
         panel.grid.major.x = element_blank(),
                 panel.grid.minor = element_blank())+
-  labs(y= "Total Non-Target Interactions 2018-2024")+
+  labs(y= "Total Non-Target Interactions")+
   facet_wrap(~Species, scales = "free_y", ncol=4, axes = "all")+
   scale_fill_manual(values = fishery_cols)+
   scale_x_continuous(
@@ -1165,7 +1166,7 @@ geom_col()+
         #axis.title.x = element_blank(),
         panel.grid.major.x = element_blank(),
                 panel.grid.minor = element_blank())+
-  labs(y= "Total Non-Target Interactions 2018-2024")+
+  labs(y= "Total Non-Target Interactions")+
   facet_wrap(~Common_name, scales = "free_y", ncol=4, axes = "all")+
   scale_fill_manual(values = fishery_cols)+
   scale_x_continuous(
@@ -1196,7 +1197,7 @@ geom_col()+
         #axis.title.x = element_blank(),
         panel.grid.major.x = element_blank(),
                 panel.grid.minor = element_blank())+
-  labs(y= "Total Non-Target Interactions 2018-2024")+
+  labs(y= "Total Non-Target Interactions")+
   facet_wrap(~Common_name, scales = "free_y", ncol=3, axes = "all")+
   #theme(legend.position = "none")+
   scale_fill_manual(values = fishery_cols)+
@@ -1223,7 +1224,7 @@ geom_col()+
         #axis.title.x = element_blank(),
         panel.grid.major.x = element_blank(),
                 panel.grid.minor = element_blank())+
-  labs(y= "Annual Non-Target Interactions 2018-2024")+
+  labs(y= "Annual Non-Target Interactions")+
   facet_wrap(~Common_name, scales = "free_y", ncol=3, axes = "all")+
   #theme(legend.position = "none")+
   scale_fill_manual(values = fishery_cols)+
@@ -1233,7 +1234,8 @@ geom_col()+
   facetted_pos_scales(
     y = list(
       Common_name %in% small_panels ~
-        scale_y_continuous(breaks = c(0, 1), limits = c(0, 1.2))))
+        scale_y_continuous(breaks = c(0, 1), limits = c(0, 1.2)),
+      Common_name == "Dusky whaler shark" ~ scale_y_continuous(breaks = c(0,2,4), limits = c(0, 4.5))))
 
 Elasmobranch_Plot
 
@@ -1282,7 +1284,7 @@ geom_col()+
         #axis.title.x = element_blank(),
         panel.grid.major.x = element_blank(),
                 panel.grid.minor = element_blank())+
-  labs(y= "Annual Non-Target Interactions 2018-2024")+
+  labs(y= "Annual Non-Target Interactions")+
   facet_wrap(~Common_name, scales = "free_y", ncol=3, axes = "all")+
   #theme(legend.position = "none")+
   scale_fill_manual(values = fishery_cols)+
@@ -1299,8 +1301,10 @@ geom_col()+
         scale_y_continuous(breaks = c(0, 1, 2), limits = c(0, 3)),
       Common_name == "Little penguin" ~
         scale_y_continuous(breaks = c(0, 2, 4, 6, 8, 10), limits = c(0, 10)),
-      Common_name == "Antarctic\ngiant petrel" ~ scale_y_continuous(breaks = c(0,1, 2), limits = c(0, 2)),
-      Common_name == "Macaroni penguin" ~ scale_y_continuous(breaks = c(0,1), limits = c(0, 1.2))
+      Common_name == "Antarctic petrel" ~ scale_y_continuous(breaks = c(0,1, 2), limits = c(0, 2)),
+      Common_name == "Macaroni penguin" ~ scale_y_continuous(breaks = c(0,1), limits = c(0, 1.2)),
+      Common_name == "Southern royal\r\nalbatross" ~ scale_y_continuous(breaks = c(0,1), limits = c(0, 1.2)),
+      Common_name == "Black-browed\r\nalbatross" ~ scale_y_continuous(breaks = c(0,2,4,6), limits = c(0, 6))
       
       ))
     
@@ -1317,7 +1321,7 @@ NTI_SPRAT %>%
   ggplot(aes(x=Year, y=Individuals, fill = Fishery))+
 geom_col()+
   theme_classic()+
-  labs(y= "Total Non-Target Interactions 2018-2024")+
+  labs(y= "Total Non-Target Interactions")+
   facet_wrap(~Common_name, scales = "free_y", ncol=2, axes = "all")+
   #theme(legend.position = "none")+
   scale_fill_manual(values = fishery_cols)+
@@ -1338,7 +1342,7 @@ Non_Target_Interactions_MWHITE %>%
              ))+
 geom_col()+
   theme_classic()+
-  labs(y= "Total Non-Target Interactions 2018-2024")+
+  labs(y= "Total Non-Target Interactions")+
   facet_grid(Common_name~Fate, scales = "free_y", axes = "all")+
   #theme(legend.position = "none")+
   #scale_fill_manual(values = c("deepskyblue4", "brown", "#B28000","#FF9D5C", "navy"))+
@@ -1357,7 +1361,7 @@ Non_Target_Interactions_MWHITE %>%
              ))+
 geom_col()+
   theme_classic()+
-  labs(y= "Total Non-Target Interactions 2018-2024")+
+  labs(y= "Total Non-Target Interactions")+
   facet_grid(Common_name~Fate, scales = "free_y", axes = "all")+
   #theme(legend.position = "none")+
   #scale_fill_manual(values = c("deepskyblue4", "brown", "#B28000","pink", "navy"))+
@@ -1558,13 +1562,11 @@ NTI_SPRAT |>
   summarise(n =n())
 ```
 
-```{r}
-NTI_SPRAT |> filter(Group == "")
-```
+
 
 ```{r}
 Fig.3 <- NTI_SPRAT %>% 
-  filter(Common_name %in% c("Unidentified sawfish", "Unidentified turtle", "Unidentified fur seal\nor sea lion", "Unidentified fur seal\nor sea lion", "Unidentified fur seal\r\nor sea lion",
+  filter(Common_name %in% c("Unidentified sawfish", "Unidentified turtle", "Unidentified fur seal\nor sea lion", "Unidentified fur seal\nor sea lion", "Unidentified fur seal\r\nor sea lion", "Unidentified pinniped",
                             "Unidentified shark", #exclude because only one
                             "Unidentified Cetacean", "Unidentified bird", "Unidentified dolphin", "Unidentified seasnake", "Unidentified seahorse\nor pipefish", "Unidentified seahorse\r\nor pipefish")) %>% 
   group_by(Common_name, Year, Fishery) %>% 
@@ -1574,7 +1576,7 @@ Fig.3 <- NTI_SPRAT %>%
 geom_col()+
   theme_bw()+
   labs(y= "Non-target interactions")+
-  facet_wrap(~Common_name, scales = "free_y", ncol=2, axes = "all")+
+  facet_wrap(~Common_name, scales = "free_y", ncol=4)+
   theme(text = element_text(size =8),
         title = element_text(size =8),
         panel.grid.minor =  element_blank(),
@@ -1593,7 +1595,7 @@ Fig.3
 
 ggsave("Figure 3.png",
        plot = Fig.3,
-       width = 89,
+       width = 189,
        height = 140,
        unit = "mm")
 # NTI_SPRAT %>% 
