@@ -1519,7 +1519,7 @@ ggsave("Elasmobranch.png",
 ggsave("Bird_plot.png",
        plot = Bird_plot,
        width = 169,
-       height = 230,
+       height = 255,
        unit = "mm")
 
 ggsave("Seasnake.png",
