@@ -567,7 +567,7 @@ sp_in_multiple_fishery <- NTI_SPRAT |>
   summarise(
     n = n_distinct(Fishery)
   ) |> 
-  filter(n>1) |> #41 species
+  filter(n>1) |> #42 species
   pull(Common_name)
 ```
 
@@ -586,6 +586,7 @@ small_panels <- c(
   "Unidentified shark",
   "Unidentified whale",
   "Australian sealion",
+  "Southern royal\r\nalbatross",
   "Southern royal\r\nalbatross",
   "Whale shark",
   "Cape petrel",
@@ -624,6 +625,574 @@ small_panels <- c(
 #   )
 
 ```
+
+
+```{r}
+library(patchwork)
+library(ggplot2)
+
+# Helper function to make a single-species plot
+make_species_plot <- function(data, species, fishery_cols, 
+                               show_x = FALSE, show_y = FALSE,
+                               y_breaks = waiver(), y_limits = NULL) {
+  p <- data %>%
+    filter(Common_name == species) %>%
+    ggplot(aes(x = Year, y = Total, fill = Fishery)) +
+    geom_col() +
+    scale_x_continuous(breaks = seq(2018, 2024, by = 2),
+                       labels = seq(2018, 2024, by = 2)) +
+    scale_y_continuous(breaks = y_breaks, limits = y_limits) +
+    scale_fill_manual(values = fishery_cols) +
+    theme_bw() +
+    ggtitle(species) +
+    theme(
+      title        = element_text(size = 7),
+      text         = element_text(size = 7),
+      panel.grid.major.x = element_blank(),
+      panel.grid.minor   = element_blank(),
+      legend.position    = "none",
+      # Strip axes on inner panels
+      axis.title.x = if (show_x) element_text() else element_blank(),
+      axis.title.y = if (show_y) element_text() else element_blank(),
+      axis.text.x  = if (show_x) element_text() else element_blank(),
+      axis.ticks.x = if (show_x) element_line() else element_blank()
+    ) +
+    labs(x = NULL, y = NULL)
+  p
+}
+```
+
+```{r}
+library(patchwork)
+library(ggplot2)
+library(dplyr)
+
+# ── Helper: single-species plot ──────────────────────────────────────────────
+make_sp_plot <- function(df, species, fishery_cols,
+                          y_breaks = waiver(), y_limits = NULL,
+                          show_x_text  = FALSE,
+                          show_x_title = FALSE,
+                          show_y_text  = FALSE,
+                          show_y_title = FALSE) {
+
+  p <- df %>%
+    filter(Common_name == species) %>%
+    ggplot(aes(x = Year, y = Total, fill = Fishery)) +
+    geom_col() +
+    scale_x_continuous(breaks = seq(2018, 2024, by = 2),
+                       labels = seq(2018, 2024, by = 2)) +
+    scale_y_continuous(breaks = y_breaks, limits = y_limits) +
+    scale_fill_manual(values = fishery_cols, drop = FALSE) +
+    ggtitle(species) +
+    labs(x = if (show_x_title) "Year" else NULL,
+         y = if (show_y_title) "Cumulative non-target\ninteractions" else NULL) +
+    theme_bw() +
+    theme(
+      plot.title          = element_text(size = 7, hjust = 0.5),
+      text                = element_text(size = 7),
+      panel.grid.major.x  = element_blank(),
+      panel.grid.minor    = element_blank(),
+      legend.position     = "none",
+      axis.text.x  = if (show_x_text)  element_text()  else element_blank(),
+      axis.ticks.x = if (show_x_text)  element_line()  else element_blank(),
+      axis.text.y  = if (show_y_text)  element_text()  else element_blank(),
+      axis.ticks.y = if (show_y_text)  element_line()  else element_blank()
+    )
+  p
+}
+```
+
+
+```{r}
+library(patchwork)
+library(ggplot2)
+library(dplyr)
+library(cowplot)
+
+# ── Pre-summarise ─────────────────────────────────────────────────────────────
+NTI_sum <- NTI_SPRAT %>%
+  filter(Year > 2017, Year < 2025,
+         Common_name %in% sp_in_multiple_fishery) %>%
+  group_by(Common_name, Year, Fishery, Listing_summary) %>%
+  summarise(Total = sum(Individuals), .groups = "drop")
+
+# ── Species lists ─────────────────────────────────────────────────────────────
+ce_sp <- c("Grey nurse shark")
+
+end_sp <- c(
+  "Australian sea lion",
+  "Leatherback turtle",
+  "Loggerhead turtle",
+  "Olive ridley turtle",
+  "Shy albatross"
+)
+
+vuln_sp <- c(
+  "Black-browed\r\nalbatross",
+  "Flatback turtle",
+  "Green turtle",
+  "Hawksbill turtle",
+  "Southern royal\r\nalbatross",
+  "Southern\r\nelephant seal",
+  "Wandering\r\nalbatross",
+  "Whale shark",
+  "White shark"
+)
+
+migr_sp <- c(
+  "Flesh-footed\r\nshearwater",
+  "Longfin mako",
+  "Narrow sawfish",
+  "Porbeagle",
+  "Short-tailed\r\nshearwater",
+  "Shortfin mako",
+  "White-chinned\r\npetrel",
+  "Wilson's\r\n storm-petrel"
+)
+
+cet_sp <- c(
+  "Bottlenose dolphin",
+  "Common dolphin",
+  "False killer whale",
+  "Humpback whale",
+  "Long-finned\r\npilot whale",
+  "Short-finned\r\npilot whale"
+)
+
+mar_sp <- c(
+  "Antarctic petrel",
+  "Cape petrel"
+)
+```
+
+```{r}
+# ── Helper: single-species plot ───────────────────────────────────────────────
+# show_y_text now always TRUE; show_x_text still row-dependent
+make_sp_plot <- function(df, species, fishery_cols,
+                          y_breaks     = waiver(),
+                          y_limits     = NULL,
+                          show_x_text  = FALSE) {
+  df %>%
+    filter(Common_name == species) %>%
+    ggplot(aes(x = Year, y = Total, fill = Fishery)) +
+    geom_col() +
+    scale_x_continuous(
+      breaks = c(2018, 2020, 2022, 2024),
+      labels = c(2018, 2020, 2022, 2024),
+      limits = c(2017.4, 2024.6)          # small padding so bars don't clip
+    ) +
+    scale_y_continuous(breaks = y_breaks, limits = y_limits) +
+    scale_fill_manual(values = fishery_cols, drop = FALSE) +
+    ggtitle(species) +
+    labs(x = NULL, y = NULL) +
+    theme_bw() +
+    theme(
+      plot.title         = element_text(size = 7, hjust = 0.5),
+      text               = element_text(size = 7),
+      panel.grid.major.x = element_blank(),
+      panel.grid.minor   = element_blank(),
+      legend.position    = "none",
+      # x axis: only on bottom row of each group
+      axis.text.x  = if (show_x_text) element_text(size = 6) else element_blank(),
+      axis.ticks.x = if (show_x_text) element_line()         else element_blank(),
+      # y axis: always shown, every panel gets its own values
+      axis.text.y  = element_text(size = 6),
+      axis.ticks.y = element_line()
+    )
+}
+
+# ── Y-scale lookup — every species defined ────────────────────────────────────
+y_scales <- list(
+  # ── Critically Endangered ──
+  "Grey nurse shark"              = list(breaks = c(0, 1, 2, 3),      limits = c(0, 4)),
+  # ── Endangered ──
+  "Australian sea lion"           = list(breaks = c(0, 1),            limits = c(0, 1.2)),
+  "Leatherback turtle"            = list(breaks = c(0, 20, 40, 60),   limits = c(0, 75)),
+  "Loggerhead turtle"             = list(breaks = c(0, 10, 20, 30),   limits = c(0, 35)),
+  "Olive ridley turtle"           = list(breaks = c(0, 5, 10, 15),    limits = c(0, 20)),
+  "Shy albatross"                 = list(breaks = c(0, 2, 4, 6, 8),   limits = c(0, 9)),
+  # ── Vulnerable ──
+  "Black-browed\r\nalbatross"     = list(breaks = c(0, 2, 4),         limits = c(0, 5.5)),
+  "Flatback turtle"               = list(breaks = c(0, 10, 20, 30),   limits = c(0, 35)),
+  "Green turtle"                  = list(breaks = c(0, 20, 40, 60),   limits = c(0, 80)),
+  "Hawksbill turtle"              = list(breaks = c(0, 5, 10),        limits = c(0, 13)),
+  "Southern royal\r\nalbatross"   = list(breaks = c(0, 1),            limits = c(0, 1.2)),
+  "Southern\r\nelephant seal"     = list(breaks = c(0, 5, 10),        limits = c(0, 13)),
+  "Wandering\r\nalbatross"        = list(breaks = c(0, 2, 4, 6),      limits = c(0, 7)),
+  "Whale shark"                   = list(breaks = c(0, 1),            limits = c(0, 1.2)),
+  "White shark"                   = list(breaks = c(0, 10, 20),       limits = c(0, 25)),
+  # ── Migratory ──
+  "Flesh-footed\r\nshearwater"    = list(breaks = c(0, 1),            limits = c(0, 1.2)),
+  "Longfin mako"                  = list(breaks = c(0, 5, 10, 15),    limits = c(0, 22)),
+  "Narrow sawfish"                = list(breaks = c(0, 500, 1000),    limits = c(0, 1100)),
+  "Porbeagle"                     = list(breaks = c(0, 1),            limits = c(0, 1.2)),
+  "Short-tailed\r\nshearwater"    = list(breaks = c(0, 1),            limits = c(0, 1.2)),
+  "Shortfin mako"                 = list(breaks = c(0, 1000, 2000),   limits = c(0, 2200)),
+  "White-chinned\r\npetrel"       = list(breaks = c(0, 5, 10),        limits = c(0, 13)),
+  "Wilson's\r\n storm-petrel"     = list(breaks = c(0, 1),            limits = c(0, 1.2)),
+  # ── Cetacean ──
+  "Bottlenose dolphin"            = list(breaks = c(0, 3, 6),         limits = c(0, 8)),
+  "Common dolphin"                = list(breaks = c(0, 10, 20),       limits = c(0, 25)),
+  "False killer whale"            = list(breaks = c(0, 1, 2, 3, 4),   limits = c(0, 4.5)),
+  "Humpback whale"                = list(breaks = c(0, 1, 2, 3),      limits = c(0, 4)),
+  "Long-finned\r\npilot whale"    = list(breaks = c(0, 2, 4, 6),      limits = c(0, 7)),
+  "Short-finned\r\npilot whale"   = list(breaks = c(0, 2, 4, 6),      limits = c(0, 7)),
+  # ── Marine ──
+  "Antarctic petrel"              = list(breaks = c(0, 1, 2),         limits = c(0, 2.05)),
+  "Cape petrel"                   = list(breaks = c(0, 1),            limits = c(0, 1.2))
+)
+
+# ── build_group: drop show_y_text argument, always shown ─────────────────────
+build_group <- function(species_vec, df, fishery_cols, y_scales, ncols = 3) {
+  nsp      <- length(species_vec)
+  nrows    <- ceiling(nsp / ncols)
+  n_blanks <- nrows * ncols - nsp
+
+  plots <- lapply(seq_along(species_vec), function(i) {
+    sp    <- species_vec[i]
+    row_i <- ceiling(i / ncols)
+    col_i <- ((i - 1) %% ncols) + 1
+
+    last_row_start <- (nrows - 1) * ncols + 1
+    is_bottom <- i >= last_row_start
+
+    ys <- if (!is.null(y_scales[[sp]])) y_scales[[sp]] else
+      list(breaks = waiver(), limits = NULL)
+
+    make_sp_plot(
+      df, sp, fishery_cols,
+      y_breaks    = ys$breaks,
+      y_limits    = ys$limits,
+      show_x_text = is_bottom
+    )
+  })
+
+  if (n_blanks > 0) {
+    plots <- c(plots, rep(list(plot_spacer()), n_blanks))
+  }
+
+  wrap_plots(plots, ncol = ncols)
+}
+
+# ── Rebuild all groups ────────────────────────────────────────────────────────
+ce_end_wrap  <- build_group(ce_end_sp,  NTI_sum, fishery_cols, y_scales, ncols = 3)
+vuln_wrap    <- build_group(vuln_sp,    NTI_sum, fishery_cols, y_scales, ncols = 3)
+migr_wrap    <- build_group(migr_sp,    NTI_sum, fishery_cols, y_scales, ncols = 3)
+cet_mar_wrap <- build_group(cet_mar_sp, NTI_sum, fishery_cols, y_scales, ncols = 3)
+
+# ── Shading, assembly, labels, legend — all unchanged ─────────────────────────
+ce_end_block  <- shade(ce_end_wrap,  "A   Critically Endangered & Endangered", "#F5C6CB")
+vuln_block    <- shade(vuln_wrap,    "C   Vulnerable",                         "#FFF9C4")
+migr_block    <- shade(migr_wrap,    "D   Migratory",                          "#D4EDDA")
+cet_mar_block <- shade(cet_mar_wrap, "B   Cetacean & Marine",                  "#D6EAF8")
+
+left_col  <- ce_end_block  / cet_mar_block + plot_layout(heights = c(1, 1))
+right_col <- vuln_block    / migr_block    + plot_layout(heights = c(1, 1))
+
+full_fig <- (left_col | right_col) &
+  theme(plot.background = element_rect(fill = "white", colour = NA))
+
+full_fig_labelled <-
+  wrap_elements(full_fig) +
+  labs(tag = "Cumulative non-target interactions") +
+  theme(
+    plot.tag.position = "left",
+    plot.tag          = element_text(angle = 90, size = 9, vjust = 0.5)
+  )
+
+final <- full_fig_labelled /
+  wrap_elements(shared_legend) /
+  wrap_elements(grid::textGrob("Year", gp = grid::gpar(fontsize = 9))) +
+  plot_layout(heights = c(30, 1, 1))
+
+final
+```
+
+## Try again
+```{r}
+# ── Clean up species names to single line ─────────────────────────────────────
+name_fix <- c(
+  "Black-browed\r\nalbatross"           = "Black-browed albatross",
+  "Southern royal\r\nalbatross"         = "Southern royal albatross",
+  "Southern\r\nelephant seal"           = "Southern elephant seal",
+  "Wandering\r\nalbatross"              = "Wandering albatross",
+  "Flesh-footed\r\nshearwater"          = "Flesh-footed shearwater",
+  "Short-tailed\r\nshearwater"          = "Short-tailed shearwater",
+  "White-chinned\r\npetrel"             = "White-chinned petrel",
+  "Wilson's\r\n storm-petrel"           = "Wilson's storm-petrel",
+  "Long-finned\r\npilot whale"          = "Long-finned pilot whale",
+  "Short-finned\r\npilot whale"         = "Short-finned pilot whale"
+)
+
+NTI_sum <- NTI_sum %>%
+  mutate(Common_name = recode(Common_name, !!!name_fix))
+
+vuln_sp <- c(
+  "Black-browed albatross",
+  "Flatback turtle",
+  "Green turtle",
+  "Hawksbill turtle",
+  "Southern royal albatross",
+  "Southern elephant seal",
+  "Wandering albatross",
+  "Whale shark",
+  "White shark"
+)
+
+migr_sp <- c(
+  "Flesh-footed shearwater",
+  "Longfin mako",
+  "Narrow sawfish",
+  "Porbeagle",
+  "Short-tailed shearwater",
+  "Shortfin mako",
+  "White-chinned petrel",
+  "Wilson's storm-petrel"
+)
+
+cet_sp <- c(
+  "Bottlenose dolphin",
+  "Common dolphin",
+  "False killer whale",
+  "Humpback whale",
+  "Long-finned pilot whale",
+  "Short-finned pilot whale"
+)
+
+# ── Update y_scales keys to match ─────────────────────────────────────────────
+y_scales <- list(
+  # ── Critically Endangered ──
+  "Grey nurse shark"           = list(breaks = c(0, 1, 2, 3),      limits = c(0, 4)),
+  # ── Endangered ──
+  "Australian sea lion"        = list(breaks = c(0, 1),            limits = c(0, 1.2)),
+  "Leatherback turtle"         = list(breaks = c(0, 20, 40, 60),   limits = c(0, 75)),
+  "Loggerhead turtle"          = list(breaks = c(0, 10, 20, 30),   limits = c(0, 35)),
+  "Olive ridley turtle"        = list(breaks = c(0, 5, 10, 15),    limits = c(0, 20)),
+  "Shy albatross"              = list(breaks = c(0, 2, 4, 6, 8),   limits = c(0, 9)),
+  # ── Vulnerable ──
+  "Black-browed albatross"     = list(breaks = c(0, 2, 4),         limits = c(0, 5.5)),
+  "Flatback turtle"            = list(breaks = c(0, 10, 20, 30),   limits = c(0, 35)),
+  "Green turtle"               = list(breaks = c(0, 20, 40, 60),   limits = c(0, 80)),
+  "Hawksbill turtle"           = list(breaks = c(0, 5, 10),        limits = c(0, 13)),
+  "Southern royal albatross"   = list(breaks = c(0, 1),            limits = c(0, 1.2)),
+  "Southern elephant seal"     = list(breaks = c(0, 5, 10),        limits = c(0, 13)),
+  "Wandering albatross"        = list(breaks = c(0, 2, 4, 6),      limits = c(0, 7)),
+  "Whale shark"                = list(breaks = c(0, 1),            limits = c(0, 1.2)),
+  "White shark"                = list(breaks = c(0, 10, 20),       limits = c(0, 25)),
+  # ── Migratory ──
+  "Flesh-footed shearwater"    = list(breaks = c(0, 1),            limits = c(0, 1.2)),
+  "Longfin mako"               = list(breaks = c(0, 5, 10, 15),    limits = c(0, 22)),
+  "Narrow sawfish"             = list(breaks = c(0, 500, 1000),    limits = c(0, 1100)),
+  "Porbeagle"                  = list(breaks = c(0, 1),            limits = c(0, 1.2)),
+  "Short-tailed shearwater"    = list(breaks = c(0, 1),            limits = c(0, 1.2)),
+  "Shortfin mako"              = list(breaks = c(0, 1000, 2000),   limits = c(0, 2200)),
+  "White-chinned petrel"       = list(breaks = c(0, 5, 10),        limits = c(0, 13)),
+  "Wilson's storm-petrel"      = list(breaks = c(0, 1),            limits = c(0, 1.2)),
+  # ── Cetacean ──
+  "Bottlenose dolphin"         = list(breaks = c(0, 3, 6),         limits = c(0, 8)),
+  "Common dolphin"             = list(breaks = c(0, 10, 20),       limits = c(0, 25)),
+  "False killer whale"         = list(breaks = c(0, 1, 2, 3, 4),   limits = c(0, 4.5)),
+  "Humpback whale"             = list(breaks = c(0, 1, 2, 3),      limits = c(0, 4)),
+  "Long-finned pilot whale"    = list(breaks = c(0, 2, 4, 6),      limits = c(0, 7)),
+  "Short-finned pilot whale"   = list(breaks = c(0, 2, 4, 6),      limits = c(0, 7)),
+  # ── Marine ──
+  "Antarctic petrel"           = list(breaks = c(0, 1, 2),         limits = c(0, 2.05)),
+  "Cape petrel"                = list(breaks = c(0, 1),            limits = c(0, 1.2))
+)
+
+sp_in_multiple_fishery <- NTI_sum %>%
+  distinct(Common_name, Fishery) %>%
+  count(Common_name) %>%
+  filter(n > 1) %>%
+  pull(Common_name)
+
+shade <- function(patch, label, fill_hex) {
+  patch +
+    plot_annotation(
+      title = label,
+      theme = theme(
+        plot.background = element_rect(fill      = fill_hex,
+                                       colour    = fill_hex,
+                                       linewidth = 2),
+        plot.title = element_text(size = 9, face = "bold",
+                                  margin = margin(4, 0, 2, 6))
+      )
+    )
+}
+
+# ── Build each group ──────────────────────────────────────────────────────────
+ce_end_wrap <- build_group(ce_end_sp, NTI_sum, fishery_cols, y_scales, ncols = 3)
+vuln_wrap   <- build_group(vuln_sp,   NTI_sum, fishery_cols, y_scales, ncols = 3)
+migr_wrap   <- build_group(migr_sp,   NTI_sum, fishery_cols, y_scales, ncols = 3)
+cet_wrap    <- build_group(cet_sp,    NTI_sum, fishery_cols, y_scales, ncols = 3)
+mar_wrap    <- build_group(mar_sp,    NTI_sum, fishery_cols, y_scales, ncols = 3)
+
+# ── Shading ───────────────────────────────────────────────────────────────────
+ce_end_block <- shade(ce_end_wrap, "A   Critically Endangered & Endangered", "#F5C6CB")
+vuln_block   <- shade(vuln_wrap,   "B   Vulnerable",                         "#FFF9C4")
+migr_block   <- shade(migr_wrap,   "C   Migratory",                          "#D4EDDA")
+cet_block    <- shade(cet_wrap,    "D   Cetacean",                            "#D6EAF8")
+mar_block    <- shade(mar_wrap,    "E   Marine",                              "#E8DAEF")
+
+# ── Stack all groups vertically ───────────────────────────────────────────────
+# Heights proportional to rows: CE+End=2, Vuln=3, Migr=3, Cet=2, Mar=1
+full_fig <- ce_end_block /
+            vuln_block   /
+            migr_block   /
+            cet_block    /
+            mar_block    +
+  plot_layout(heights = c(2.2, 3.4, 3.4, 2.2, 1)) &
+  theme(plot.background = element_rect(fill = "white", colour = NA))
+
+# ── Shared y-axis label ───────────────────────────────────────────────────────
+full_fig_labelled <-
+  wrap_elements(full_fig) +
+  labs(tag = "Cumulative non-target interactions") +
+  theme(
+    plot.tag.position = "left",
+    plot.tag          = element_text(angle = 90, size = 9, vjust = 0.5)
+  )
+
+# ── Legend + shared x label below ────────────────────────────────────────────
+final <- full_fig_labelled /
+  wrap_elements(shared_legend) /
+  wrap_elements(grid::textGrob("Year", gp = grid::gpar(fontsize = 9))) +
+  plot_layout(heights = c(30, 1, 1))
+
+# ── Shared legend ──────────────────────────────────────────────────────────────
+legend_plot <- NTI_sum %>%
+  ggplot(aes(x = Year, y = Total, fill = Fishery)) +
+  geom_col() +
+  scale_fill_manual(values = fishery_cols) +
+  theme_bw() +
+  theme(
+    legend.position  = "right",
+    legend.title     = element_text(size = 8),
+    legend.text      = element_text(size = 8)
+  ) +
+  guides(fill = guide_legend(ncol = 1))
+
+shared_legend <- cowplot::get_legend(legend_plot)
+
+# ── Assemble: main figure left, legend right ──────────────────────────────────
+final <- (full_fig_labelled | wrap_elements(shared_legend)) +
+  plot_layout(widths = c(20, 1))
+# Optional: add shared x label below if still wanted
+final_with_x <- final /
+  wrap_elements(grid::textGrob("Year", gp = grid::gpar(fontsize = 9))) +
+  plot_layout(heights = c(30, 1))
+
+final_with_x
+
+ggsave(filename = "Figure2_long.pdf",
+       plot = final_with_x, width = 189, height = 270, unit = "mm"
+)
+```
+
+```{r}
+# ── Species lists ─────────────────────────────────────────────────────────────
+ce_end_sp <- c(
+  "Grey nurse shark",
+  "Australian sea lion",
+  "Leatherback turtle",
+  "Loggerhead turtle",
+  "Olive ridley turtle",
+  "Shy albatross"
+)
+
+vuln_sp <- c(
+  "Black-browed\r\nalbatross",
+  "Flatback turtle",
+  "Green turtle",
+  "Hawksbill turtle",
+  "Southern royal\r\nalbatross",
+  "Southern\r\nelephant seal",
+  "Wandering\r\nalbatross",
+  "Whale shark",
+  "White shark"
+)
+
+migr_sp <- c(
+  "Flesh-footed\r\nshearwater",
+  "Longfin mako",
+  "Narrow sawfish",
+  "Porbeagle",
+  "Short-tailed\r\nshearwater",
+  "Shortfin mako",
+  "White-chinned\r\npetrel",
+  "Wilson's\r\n storm-petrel"
+)
+
+cet_sp <- c(
+  "Bottlenose dolphin",
+  "Common dolphin",
+  "False killer whale",
+  "Humpback whale",
+  "Long-finned\r\npilot whale",
+  "Short-finned\r\npilot whale"
+)
+
+mar_sp <- c(
+  "Antarctic petrel",
+  "Cape petrel"
+)
+
+shade <- function(patch, label, fill_hex) {
+  patch +
+    plot_annotation(
+      title = label,
+      theme = theme(
+        plot.background = element_rect(fill      = fill_hex,
+                                       colour    = fill_hex,
+                                       linewidth = 2),
+        plot.title = element_text(size = 9, face = "bold",
+                                  margin = margin(4, 0, 2, 6))
+      )
+    )
+}
+
+# ── Build each group ──────────────────────────────────────────────────────────
+ce_end_wrap <- build_group(ce_end_sp, NTI_sum, fishery_cols, y_scales, ncols = 3)
+vuln_wrap   <- build_group(vuln_sp,   NTI_sum, fishery_cols, y_scales, ncols = 3)
+migr_wrap   <- build_group(migr_sp,   NTI_sum, fishery_cols, y_scales, ncols = 3)
+cet_wrap    <- build_group(cet_sp,    NTI_sum, fishery_cols, y_scales, ncols = 3)
+mar_wrap    <- build_group(mar_sp,    NTI_sum, fishery_cols, y_scales, ncols = 3)
+
+# ── Shading ───────────────────────────────────────────────────────────────────
+ce_end_block <- shade(ce_end_wrap, "A   Critically Endangered & Endangered", "#F5C6CB")
+vuln_block   <- shade(vuln_wrap,   "B   Vulnerable",                         "#FFF9C4")
+migr_block   <- shade(migr_wrap,   "C   Migratory",                          "#D4EDDA")
+cet_block    <- shade(cet_wrap,    "D   Cetacean",                            "#D6EAF8")
+mar_block    <- shade(mar_wrap,    "E   Marine",                              "#E8DAEF")
+
+# ── Stack all groups vertically ───────────────────────────────────────────────
+# Heights proportional to rows: CE+End=2, Vuln=3, Migr=3, Cet=2, Mar=1
+full_fig <- ce_end_block /
+            vuln_block   /
+            migr_block   /
+            cet_block    /
+            mar_block    +
+  plot_layout(heights = c(2, 3, 3, 2, 1)) &
+  theme(plot.background = element_rect(fill = "white", colour = NA))
+
+# ── Shared y-axis label ───────────────────────────────────────────────────────
+full_fig_labelled <-
+  wrap_elements(full_fig) +
+  labs(tag = "Cumulative non-target interactions") +
+  theme(
+    plot.tag.position = "left",
+    plot.tag          = element_text(angle = 90, size = 9, vjust = 0.5)
+  )
+
+# ── Legend + shared x label below ────────────────────────────────────────────
+final <- full_fig_labelled /
+  wrap_elements(shared_legend) /
+  wrap_elements(grid::textGrob("Year", gp = grid::gpar(fontsize = 9))) +
+  plot_layout(heights = c(30, 1, 1))
+
+final
+```
+
 
 
 ## Endangered
@@ -894,10 +1463,10 @@ Cetacean_Plot
 
 fig2_top_plot <- ggarrange(Endangered_Plot, Vulnerable_Plot, common.legend = TRUE, ncol = 2,widths = c(0.7, 1), labels = c("A", "B"), legend = "none")
 
-fig2_bottom <- ggarrange(Migratory_Plot, Cetacean_Plot, common.legend = TRUE, ncol = 2, widths = c(1, 0.75), legend = "bottom", labels = c("C", "D"))
+fig2_bottom <- ggarrange(Migratory_Plot, Cetacean_Plot, common.legend = TRUE, ncol = 2, widths = c(1, 0.75), legend = "none", labels = c("C", "D"))
 
 
-fig2_mid <- ggarrange(Critically_Endangered_Plot, Marine_Plot, common.legend = TRUE, ncol = 2, widths = c(0.75, 1), legend = "none", labels = c("E", "F"))
+fig2_mid <- ggarrange(Critically_Endangered_Plot, Marine_Plot, common.legend = TRUE, ncol = 2, widths = c(0.75, 1), legend = "bottom", labels = c("E", "F"))
 
 fig2_full <- ggarrange(fig2_top_plot, fig2_bottom, common.legend = TRUE, ncol = 1, heights = c(1, 1.4), legend = "bottom")
 
@@ -909,9 +1478,851 @@ fig2_full2
 ```
 
 ```{r}
-ggsave(filename = "Figure 2.png", plot = fig2_full,
+ggsave(filename = "Figure 2.png", plot = fig2_full2,
        width = 169, height = 175, units = "mm")
+
+ggsave(filename = "Figure 2.png", plot = fig2_full2,
+       width = 169, height = 200, units = "mm")
 ```
+
+Try again but have Critically endangered as A,
+Endangered as 5 across (B)
+(C) Vulnerable 3 by 3
+(D) Cetacean
+(E) Migratory
+(F) Marine (2 rows)
+
+```{r}
+Critically_Endangered_Plot <- NTI_SPRAT %>%
+  filter(Year>2017,
+         Listing_summary == "Critically Endangered") |>
+  group_by(Common_name, Year, Fishery, Listing_summary) %>%
+  summarise("Total"= sum(Individuals)) %>%
+ggplot(aes(x = Year, y=Total, fill = Fishery, group = Listing_summary))+
+  geom_col()+
+   scale_x_continuous(
+    breaks = seq(2012, 2026, by = 2),   # set breaks to go by 2 years
+    labels = seq(2012, 2026, by = 2))+
+  scale_y_continuous(breaks = c(0, 1, 2, 3), limits = c(0, 4))+
+  theme_bw()+
+  scale_fill_manual(values = fishery_cols)+
+  facet_wrap(~Common_name)+
+  theme(title = element_text(size = 8),
+        text = element_text(size = 8),
+        #axis.title.x = element_blank(),
+        panel.grid.major.x = element_blank(),
+                panel.grid.minor = element_blank())+
+labs(y="Cumulative non-target\ninteractions",
+                   title = "Critically\nEndangered")
+
+Critically_Endangered_Plot
+
+Endangered_Plot <- NTI_SPRAT %>% 
+  filter(Year>2017,
+         Listing_summary == "Endangered",
+         #Common_name != "Australian Sealion",
+         Common_name %in% sp_in_multiple_fishery) |> 
+  group_by(Common_name, Year, Fishery) %>% 
+  summarise("Total"= sum(Individuals)) %>% 
+ggplot(aes(x = Year, y=Total, fill = Fishery))+
+  geom_col()+
+  theme_bw()+
+  scale_fill_manual(values = fishery_cols)+
+  facet_wrap(~Common_name, ncol =3, scale = "free_y")+
+  theme(title = element_text(size = 8),
+        text = element_text(size = 8),
+    #axis.title.x = element_blank(),
+        panel.grid.major.x = element_blank(),
+        panel.grid.minor = element_blank())+
+labs(y= "Cumulative non-target\ninteractions",
+     title = "Endangered")+
+  scale_x_continuous(
+    breaks = seq(2012, 2026, by = 2),   # set breaks to go by 2 years
+    labels = seq(2012, 2026, by = 2))+
+  facetted_pos_scales(
+    y = list(
+      Common_name %in% small_panels ~
+        scale_y_continuous(breaks = c(0, 1), limits = c(0, 1.2))
+    ))
+
+Endangered_Plot
+
+Vulnerable_Plot <- NTI_SPRAT %>% 
+  filter(Year>2017,
+         Listing_summary == "Vulnerable",
+         Common_name %in% sp_in_multiple_fishery) |> 
+  group_by(Common_name, Year, Fishery) %>% 
+  summarise("Total"= sum(Individuals)) %>% 
+ggplot(aes(x = Year, y=Total, fill = Fishery))+
+  geom_col()+
+  theme_bw()+
+  scale_fill_manual(values = fishery_cols)+
+  facet_wrap(~Common_name, ncol =3, scales = "free_y")+
+  theme(title = element_text(size = 8),
+        text = element_text(size = 8),
+        panel.grid.major.x = element_blank(),
+        panel.grid.minor = element_blank())+
+labs(y= "Cumulative non-target\ninteractions",
+     title = "Vulnerable")+
+  scale_x_continuous(
+    breaks = seq(2012, 2026, by = 2),   # set breaks to go by 2 years
+    labels = seq(2012, 2026, by = 2))+
+   facetted_pos_scales(
+  y = list(
+    Common_name =="Southern royal\r\nalbatross" ~
+      scale_y_continuous(breaks = c(0, 1), limits = c(0, 1.2)),
+    Common_name =="Whale shark" ~
+      scale_y_continuous(breaks = c(0, 1), limits = c(0, 1.2)),
+    Common_name == "White shark" ~
+      scale_y_continuous(breaks = c(0, 10, 20), limits = c(0, 25)),
+
+    Common_name == "Black-browed\nalbatross" ~
+      scale_y_continuous(breaks = c(0, 2, 4), limits = c(0, 5.5))
+  )
+)
+  
+Vulnerable_Plot
+
+Marine_Plot <- NTI_SPRAT %>% 
+  filter(Year>2017 & Year<2025,
+         Listing_summary %in% c("Marine"),
+         Common_name %in% sp_in_multiple_fishery) |> 
+  group_by(Common_name, Year, Fishery, Listing_summary) %>% 
+  summarise("Total"= sum(Individuals)) %>% 
+ggplot(aes(x = Year, y=Total, fill = Fishery))+
+  geom_col()+
+  theme_bw()+
+  scale_fill_manual(values = fishery_cols)+
+  facet_wrap(~Common_name, scales = "free_y", ncol = 1)+
+  theme(title = element_text(size = 8),
+        text = element_text(size = 8),
+        #axis.title.x = element_blank(),
+        panel.grid.major.x = element_blank(),
+                panel.grid.minor = element_blank())+
+labs(y= "Cumulative non-target\ninteractions",
+                   title = "Marine")+
+  scale_x_continuous(
+    breaks = seq(2012, 2026, by = 2),   # set breaks to go by 2 years
+    labels = seq(2012, 2026, by = 2))+
+   facetted_pos_scales(
+    y = list(
+      Common_name %in% small_panels ~
+        scale_y_continuous(breaks = c(0, 1), limits = c(0, 1.2)),
+      Common_name == "Antarctic petrel" ~ scale_y_continuous(breaks = c(0, 1, 2), limits = c(0, 2.05))
+    ))
+
+Migratory_Plot <- NTI_SPRAT %>% 
+  filter(Year>2017 & Year<2025,
+         Listing_summary %in% c("Migratory"),
+         Common_name %in% sp_in_multiple_fishery
+         #!Common_name %in% c("Pygmy Devilray", "Grey Petrel")
+         ) |> 
+  group_by(Common_name, Year, Fishery, Listing_summary) %>% 
+  summarise("Total"= sum(Individuals)) %>% 
+ggplot(aes(x = Year, y=Total, fill = Fishery))+
+  geom_col()+
+  theme_bw()+
+  scale_fill_manual(values = fishery_cols)+
+  facet_wrap(~Common_name, scales = "free_y", ncol = 3)+
+  theme(title = element_text(size = 8),
+        text = element_text(size = 8),
+        # axis.title.x = element_blank(),
+        panel.grid.major.x = element_blank(),
+                panel.grid.minor = element_blank())+
+labs(y="Cumulative non-target\ninteractions",
+                   title = "Migratory")+
+  scale_x_continuous(
+    breaks = seq(2012, 2026, by = 2),   # set breaks to go by 2 years
+    labels = seq(2012, 2026, by = 2))+
+   facetted_pos_scales(
+    y = list(
+      Common_name %in% small_panels ~
+        scale_y_continuous(breaks = c(0, 1), limits = c(0, 1.2))
+    ))
+
+Migratory_Plot
+
+Marine_Plot
+
+
+```
+
+```{r}
+fig2_top_plot <- ggarrange(Critically_Endangered_Plot, Endangered_Plot, common.legend = TRUE, ncol = 2,widths = c(1, 3.5), labels = c("A", "B"), legend = "none")
+
+
+fig2_bottom <- ggarrange(Vulnerable_Plot, Cetacean_Plot, common.legend = TRUE, ncol = 2, widths = c(1, 0.75), legend = "none", labels = c("C", "D"))
+
+
+fig2_mid <- ggarrange(Migratory_Plot, Marine_Plot, common.legend = TRUE, ncol = 2, widths = c(2.5, 1), legend = "bottom", labels = c("E", "F"))
+
+fig2_full2 <- ggarrange(fig2_top_plot, fig2_bottom, fig2_mid, common.legend = TRUE, ncol = 1, heights = c(0.9, 1.5, 1.5), legend = "bottom")
+fig2_full2
+```
+```{r}
+ggsave(filename = "Figure 2.pdf", plot = fig2_full2,
+       width = 169, height = 250, units = "mm")
+
+ggsave(filename = "Figure 2.png", plot = fig2_full2,
+       width = 169, height = 250, units = "mm")
+
+```
+
+# Trying to reformat
+```{r}
+Critically_Endangered_Plot <- NTI_SPRAT %>%
+  filter(Year>2017,
+         Listing_summary == "Critically Endangered") |>
+  group_by(Common_name, Year, Fishery, Listing_summary) %>%
+  summarise("Total"= sum(Individuals)) %>%
+ggplot(aes(x = Year, y=Total, fill = Fishery, group = Listing_summary))+
+  geom_col()+
+   scale_x_continuous(
+    breaks = seq(2012, 2026, by = 2),   # set breaks to go by 2 years
+    labels = seq(2012, 2026, by = 2))+
+  scale_y_continuous(breaks = c(0, 1, 2, 3), limits = c(0, 4))+
+  theme_bw()+
+  scale_fill_manual(values = fishery_cols)+
+  facet_wrap(~Common_name)+
+  theme(title = element_text(size = 8),
+        text = element_text(size = 8),
+        #axis.title.x = element_blank(),
+        panel.grid.major.x = element_blank(),
+                panel.grid.minor = element_blank())+
+labs(y="Cumulative non-target\ninteractions",
+                   title = "Critically\nEndangered")
+
+Critically_Endangered_Plot
+
+Endangered_Plot <- NTI_SPRAT %>% 
+  filter(Year>2017,
+         Listing_summary == "Endangered",
+         #Common_name != "Australian Sealion",
+         Common_name %in% sp_in_multiple_fishery) |> 
+  group_by(Common_name, Year, Fishery) %>% 
+  summarise("Total"= sum(Individuals)) %>% 
+ggplot(aes(x = Year, y=Total, fill = Fishery))+
+  geom_col()+
+  theme_bw()+
+  scale_fill_manual(values = fishery_cols)+
+  facet_wrap(~Common_name, ncol =3, scale = "free_y")+
+  theme(title = element_text(size = 8),
+        text = element_text(size = 8),
+    #axis.title.x = element_blank(),
+        panel.grid.major.x = element_blank(),
+        panel.grid.minor = element_blank())+
+labs(y= "Cumulative non-target\ninteractions",
+     title = "Endangered")+
+  scale_x_continuous(
+    breaks = seq(2012, 2026, by = 2),   # set breaks to go by 2 years
+    labels = seq(2012, 2026, by = 2))+
+  facetted_pos_scales(
+    y = list(
+      Common_name %in% small_panels ~
+        scale_y_continuous(breaks = c(0, 1), limits = c(0, 1.2))
+    ))
+
+Endangered_Plot
+
+Vulnerable_Plot <- NTI_SPRAT %>% 
+  filter(Year>2017,
+         Listing_summary == "Vulnerable",
+         Common_name %in% sp_in_multiple_fishery) |> 
+  group_by(Common_name, Year, Fishery) %>% 
+  summarise("Total"= sum(Individuals)) %>% 
+ggplot(aes(x = Year, y=Total, fill = Fishery))+
+  geom_col()+
+  theme_bw()+
+  scale_fill_manual(values = fishery_cols)+
+  facet_wrap(~Common_name, ncol =2, scales = "free_y")+
+  theme(title = element_text(size = 8),
+        text = element_text(size = 8),
+        panel.grid.major.x = element_blank(),
+        panel.grid.minor = element_blank())+
+labs(y= "Cumulative non-target\ninteractions",
+     title = "Vulnerable")+
+  scale_x_continuous(
+    breaks = seq(2012, 2026, by = 2),   # set breaks to go by 2 years
+    labels = seq(2012, 2026, by = 2))+
+   facetted_pos_scales(
+  y = list(
+    Common_name =="Southern royal\r\nalbatross" ~
+      scale_y_continuous(breaks = c(0, 1), limits = c(0, 1.2)),
+    Common_name =="Whale shark" ~
+      scale_y_continuous(breaks = c(0, 1), limits = c(0, 1.2)),
+    Common_name == "White shark" ~
+      scale_y_continuous(breaks = c(0, 10, 20), limits = c(0, 25)),
+
+    Common_name == "Black-browed\nalbatross" ~
+      scale_y_continuous(breaks = c(0, 2, 4), limits = c(0, 5.5))
+  )
+)
+  
+Vulnerable_Plot
+
+Marine_Plot <- NTI_SPRAT %>% 
+  filter(Year>2017 & Year<2025,
+         Listing_summary %in% c("Marine"),
+         Common_name %in% sp_in_multiple_fishery) |> 
+  group_by(Common_name, Year, Fishery, Listing_summary) %>% 
+  summarise("Total"= sum(Individuals)) %>% 
+ggplot(aes(x = Year, y=Total, fill = Fishery))+
+  geom_col()+
+  theme_bw()+
+  scale_fill_manual(values = fishery_cols)+
+  facet_wrap(~Common_name, scales = "free_y", ncol = 1)+
+  theme(title = element_text(size = 8),
+        text = element_text(size = 8),
+        #axis.title.x = element_blank(),
+        panel.grid.major.x = element_blank(),
+                panel.grid.minor = element_blank())+
+labs(y= "Cumulative non-target\ninteractions",
+                   title = "Marine")+
+  scale_x_continuous(
+    breaks = seq(2012, 2026, by = 2),   # set breaks to go by 2 years
+    labels = seq(2012, 2026, by = 2))+
+   facetted_pos_scales(
+    y = list(
+      Common_name %in% small_panels ~
+        scale_y_continuous(breaks = c(0, 1), limits = c(0, 1.2)),
+      Common_name == "Antarctic petrel" ~ scale_y_continuous(breaks = c(0, 1, 2), limits = c(0, 2.05))
+    ))
+
+Migratory_Plot <- NTI_SPRAT %>% 
+  filter(Year>2017 & Year<2025,
+         Listing_summary %in% c("Migratory"),
+         Common_name %in% sp_in_multiple_fishery
+         #!Common_name %in% c("Pygmy Devilray", "Grey Petrel")
+         ) |> 
+  group_by(Common_name, Year, Fishery, Listing_summary) %>% 
+  summarise("Total"= sum(Individuals)) %>% 
+ggplot(aes(x = Year, y=Total, fill = Fishery))+
+  geom_col()+
+  theme_bw()+
+  scale_fill_manual(values = fishery_cols)+
+  facet_wrap(~Common_name, scales = "free_y", ncol = 2)+
+  theme(title = element_text(size = 8),
+        text = element_text(size = 8),
+        # axis.title.x = element_blank(),
+        panel.grid.major.x = element_blank(),
+                panel.grid.minor = element_blank())+
+labs(y="Cumulative non-target\ninteractions",
+                   title = "Migratory")+
+  scale_x_continuous(
+    breaks = seq(2012, 2026, by = 2),   # set breaks to go by 2 years
+    labels = seq(2012, 2026, by = 2))+
+   facetted_pos_scales(
+    y = list(
+      Common_name %in% small_panels ~
+        scale_y_continuous(breaks = c(0, 1), limits = c(0, 1.2))
+    ))
+
+Migratory_Plot
+
+Marine_Plot
+
+Cetacean_Plot <- NTI_SPRAT %>% 
+  filter(Year>2017 & Year<2025,
+         Listing_summary %in% c("Cetacean"),
+         Common_name %in% sp_in_multiple_fishery) |> 
+  group_by(Common_name, Year, Fishery, Listing_summary) %>% 
+  summarise("Total"= sum(Individuals)) %>% 
+ggplot(aes(x = Year, y=Total, fill = Fishery))+
+  geom_col()+
+  theme_bw()+
+  scale_fill_manual(values = fishery_cols)+
+  facet_wrap(~Common_name, scales = "free_y", ncol = 3)+
+  theme(title = element_text(size = 8),
+        text = element_text(size = 8),
+        panel.grid.major.x = element_blank(),
+                panel.grid.minor = element_blank())+
+labs(y= "Cumulative non-target\ninteractions", title = "Cetacean")+
+  scale_x_continuous(
+    breaks = seq(2012, 2026, by = 2),   # set breaks to go by 2 years
+    labels = seq(2012, 2026, by = 2))+
+  facetted_pos_scales(
+    y = list(
+      Common_name == "Bottlenose dolphin" ~
+        scale_y_continuous(breaks = c(0, 3, 6), limits = c(0, 8))
+    )
+  )
+
+Cetacean_Plot
+```
+
+```{r}
+fig2_top_plot <- ggarrange(Critically_Endangered_Plot, Endangered_Plot, common.legend = TRUE, ncol = 2,widths = c(1, 3.5), labels = c("A", "B"), legend = "none")
+
+
+fig2_middle <- ggarrange(Vulnerable_Plot, Migratory_Plot, common.legend = TRUE, ncol = 2, legend = "none", labels = c("C", "D"))
+
+
+fig2_bottom <- ggarrange(Cetacean_Plot, Marine_Plot, common.legend = TRUE, ncol = 2, widths = c(3, 1), legend = "bottom", labels = c("E", "F"))
+
+fig2_full2 <- ggarrange(fig2_top_plot, fig2_middle, fig2_bottom, common.legend = TRUE, ncol = 1, heights = c(1, 3, 1), legend = "bottom")
+fig2_full2
+```
+
+```{r}
+ggsave(filename = "Figure 2.png", plot = fig2_full2,
+       width = 169, height = 250, units = "mm")
+```
+
+
+## Claude
+```{r}
+library(patchwork)
+library(ggplot2)
+
+# Helper function to make a single-species plot
+make_species_plot <- function(data, species, fishery_cols, 
+                               show_x = FALSE, show_y = FALSE,
+                               y_breaks = waiver(), y_limits = NULL) {
+  p <- data %>%
+    filter(Common_name == species) %>%
+    ggplot(aes(x = Year, y = Total, fill = Fishery)) +
+    geom_col() +
+    scale_x_continuous(breaks = seq(2018, 2024, by = 2),
+                       labels = seq(2018, 2024, by = 2)) +
+    scale_y_continuous(breaks = y_breaks, limits = y_limits) +
+    scale_fill_manual(values = fishery_cols) +
+    theme_bw() +
+    ggtitle(species) +
+    theme(
+      title        = element_text(size = 7),
+      text         = element_text(size = 7),
+      panel.grid.major.x = element_blank(),
+      panel.grid.minor   = element_blank(),
+      legend.position    = "none",
+      # Strip axes on inner panels
+      axis.title.x = if (show_x) element_text() else element_blank(),
+      axis.title.y = if (show_y) element_text() else element_blank(),
+      axis.text.x  = if (show_x) element_text() else element_blank(),
+      axis.ticks.x = if (show_x) element_line() else element_blank()
+    ) +
+    labs(x = NULL, y = NULL)
+  p
+}
+```
+
+```{r}
+library(patchwork)
+library(ggplot2)
+library(dplyr)
+
+# ── Helper: single-species plot ──────────────────────────────────────────────
+make_sp_plot <- function(df, species, fishery_cols,
+                          y_breaks = waiver(), y_limits = NULL,
+                          show_x_text  = FALSE,
+                          show_x_title = FALSE,
+                          show_y_text  = FALSE,
+                          show_y_title = FALSE) {
+
+  p <- df %>%
+    filter(Common_name == species) %>%
+    ggplot(aes(x = Year, y = Total, fill = Fishery)) +
+    geom_col() +
+    scale_x_continuous(breaks = seq(2018, 2024, by = 2),
+                       labels = seq(2018, 2024, by = 2)) +
+    scale_y_continuous(breaks = y_breaks, limits = y_limits) +
+    scale_fill_manual(values = fishery_cols, drop = FALSE) +
+    ggtitle(species) +
+    labs(x = if (show_x_title) "Year" else NULL,
+         y = if (show_y_title) "Cumulative non-target\ninteractions" else NULL) +
+    theme_bw() +
+    theme(
+      plot.title          = element_text(size = 7, hjust = 0.5),
+      text                = element_text(size = 7),
+      panel.grid.major.x  = element_blank(),
+      panel.grid.minor    = element_blank(),
+      legend.position     = "none",
+      axis.text.x  = if (show_x_text)  element_text()  else element_blank(),
+      axis.ticks.x = if (show_x_text)  element_line()  else element_blank(),
+      axis.text.y  = if (show_y_text)  element_text()  else element_blank(),
+      axis.ticks.y = if (show_y_text)  element_line()  else element_blank()
+    )
+  p
+}
+```
+
+
+```{r}
+library(patchwork)
+library(ggplot2)
+library(dplyr)
+library(cowplot)
+
+# ── Pre-summarise ─────────────────────────────────────────────────────────────
+NTI_sum <- NTI_SPRAT %>%
+  filter(Year > 2017, Year < 2025,
+         Common_name %in% sp_in_multiple_fishery) %>%
+  group_by(Common_name, Year, Fishery, Listing_summary) %>%
+  summarise(Total = sum(Individuals), .groups = "drop")
+
+# ── Species lists ─────────────────────────────────────────────────────────────
+ce_sp <- c("Grey nurse shark")
+
+end_sp <- c(
+  "Australian sea lion",
+  "Leatherback turtle",
+  "Loggerhead turtle",
+  "Olive ridley turtle",
+  "Shy albatross"
+)
+
+vuln_sp <- c(
+  "Black-browed\r\nalbatross",
+  "Flatback turtle",
+  "Green turtle",
+  "Hawksbill turtle",
+  "Southern royal\r\nalbatross",
+  "Southern\r\nelephant seal",
+  "Wandering\r\nalbatross",
+  "Whale shark",
+  "White shark"
+)
+
+migr_sp <- c(
+  "Flesh-footed\r\nshearwater",
+  "Longfin mako",
+  "Narrow sawfish",
+  "Porbeagle",
+  "Short-tailed\r\nshearwater",
+  "Shortfin mako",
+  "Unidentified ray",
+  "White-chinned\r\npetrel",
+  "Wilson's\r\n storm-petrel"
+)
+
+cet_sp <- c(
+  "Bottlenose dolphin",
+  "Common dolphin",
+  "False killer whale",
+  "Humpback whale",
+  "Long-finned\r\npilot whale",
+  "Short-finned\r\npilot whale"
+)
+
+mar_sp <- c(
+  "Antarctic petrel",
+  "Cape petrel"
+)
+
+# ── Y-scale lookup ─────────────────────────────────────────────────────────────
+y_scales <- list(
+  # Critically Endangered
+  "Grey nurse shark"             = list(breaks = c(0, 1, 2, 3),  limits = c(0, 4)),
+  # Endangered
+  "Australian sea lion"          = list(breaks = c(0, 1),        limits = c(0, 1.2)),
+  "Shy albatross"                = list(breaks = c(0, 2, 4, 6),  limits = c(0, 9)),
+  # Vulnerable
+  "Southern royal\r\nalbatross"  = list(breaks = c(0, 1),        limits = c(0, 1.2)),
+  "Whale shark"                  = list(breaks = c(0, 1),        limits = c(0, 1.2)),
+  "White shark"                  = list(breaks = c(0, 10, 20),   limits = c(0, 25)),
+  "Black-browed\r\nalbatross"    = list(breaks = c(0, 2, 4),     limits = c(0, 5.5)),
+  # Migratory small panels
+  "Flesh-footed\r\nshearwater"   = list(breaks = c(0, 1),        limits = c(0, 1.2)),
+  "Porbeagle"                    = list(breaks = c(0, 1),        limits = c(0, 1.2)),
+  "Short-tailed\r\nshearwater"   = list(breaks = c(0, 1),        limits = c(0, 1.2)),
+  "Unidentified ray"             = list(breaks = c(0, 1),        limits = c(0, 1.2)),
+  "Wilson's\r\n storm-petrel"    = list(breaks = c(0, 1),        limits = c(0, 1.2)),
+  "Shortfin mako"                = list(breaks = c(0, 1000, 2000), limits = c(0, 2200)),
+  "Narrow sawfish"               = list(breaks = c(0, 500, 1000),  limits = c(0, 1100)),
+  # Marine
+  "Antarctic petrel"             = list(breaks = c(0, 1, 2),     limits = c(0, 2.05)),
+  # Cetacean
+  "Bottlenose dolphin"           = list(breaks = c(0, 3, 6),     limits = c(0, 8))
+)
+
+# ── Helper: single-species plot ───────────────────────────────────────────────
+make_sp_plot <- function(df, species, fishery_cols,
+                          y_breaks     = waiver(),
+                          y_limits     = NULL,
+                          show_x_text  = FALSE,
+                          show_y_text  = FALSE) {
+  df %>%
+    filter(Common_name == species) %>%
+    ggplot(aes(x = Year, y = Total, fill = Fishery)) +
+    geom_col() +
+    scale_x_continuous(
+      breaks = seq(2018, 2024, by = 2),
+      labels = seq(2018, 2024, by = 2)
+    ) +
+    scale_y_continuous(breaks = y_breaks, limits = y_limits) +
+    scale_fill_manual(values = fishery_cols, drop = FALSE) +
+    ggtitle(species) +
+    labs(x = NULL, y = NULL) +
+    theme_bw() +
+    theme(
+      plot.title         = element_text(size = 7, hjust = 0.5),
+      text               = element_text(size = 7),
+      panel.grid.major.x = element_blank(),
+      panel.grid.minor   = element_blank(),
+      legend.position    = "none",
+      axis.text.x  = if (show_x_text) element_text(size = 7) else element_blank(),
+      axis.ticks.x = if (show_x_text) element_line()         else element_blank(),
+      axis.text.y  = if (show_y_text) element_text(size = 7) else element_blank(),
+      axis.ticks.y = if (show_y_text) element_line()         else element_blank()
+    )
+}
+
+# ── Build a group block ───────────────────────────────────────────────────────
+build_group <- function(species_vec, ncols, df, fishery_cols, y_scales) {
+  nsp   <- length(species_vec)
+  nrows <- ceiling(nsp / ncols)
+
+  plots <- lapply(seq_along(species_vec), function(i) {
+    sp    <- species_vec[i]
+    row_i <- ceiling(i / ncols)
+    col_i <- ((i - 1) %% ncols) + 1
+
+    last_row_start <- (nrows - 1) * ncols + 1
+    is_bottom <- i >= last_row_start
+    is_left   <- col_i == 1
+
+    ys <- if (!is.null(y_scales[[sp]])) y_scales[[sp]] else
+      list(breaks = waiver(), limits = NULL)
+
+    make_sp_plot(
+      df, sp, fishery_cols,
+      y_breaks    = ys$breaks,
+      y_limits    = ys$limits,
+      show_x_text = is_bottom,
+      show_y_text = is_left
+    )
+  })
+
+  wrap_plots(plots, ncol = ncols)
+}
+
+# ── Build each group ──────────────────────────────────────────────────────────
+ce_wrap   <- build_group(ce_sp,   ncols = 1, NTI_sum, fishery_cols, y_scales)
+end_wrap  <- build_group(end_sp,  ncols = 3, NTI_sum, fishery_cols, y_scales)
+vuln_wrap <- build_group(vuln_sp, ncols = 5, NTI_sum, fishery_cols, y_scales)
+migr_wrap <- build_group(migr_sp, ncols = 5, NTI_sum, fishery_cols, y_scales)
+cet_wrap  <- build_group(cet_sp,  ncols = 3, NTI_sum, fishery_cols, y_scales)
+mar_wrap  <- build_group(mar_sp,  ncols = 1, NTI_sum, fishery_cols, y_scales)
+
+# ── Add background shading + group label ──────────────────────────────────────
+shade <- function(patch, label, fill_hex) {
+  patch +
+    plot_annotation(
+      title = label,
+      theme = theme(
+        plot.background = element_rect(fill      = fill_hex,
+                                       colour    = fill_hex,
+                                       linewidth = 2),
+        plot.title = element_text(size = 9, face = "bold",
+                                  margin = margin(4, 0, 2, 6))
+      )
+    )
+}
+
+ce_block   <- shade(ce_wrap,   "A   Critically Endangered", "#F5C6CB")
+end_block  <- shade(end_wrap,  "B   Endangered",            "#FAE5C7")
+vuln_block <- shade(vuln_wrap, "C   Vulnerable",            "#FFF9C4")
+migr_block <- shade(migr_wrap, "D   Migratory",             "#D4EDDA")
+cet_block  <- shade(cet_wrap,  "E   Cetacean",              "#D6EAF8")
+mar_block  <- shade(mar_wrap,  "F   Marine",                "#E8DAEF")
+
+# ── Shared legend ──────────────────────────────────────────────────────────────
+legend_plot <- NTI_sum %>%
+  ggplot(aes(x = Year, y = Total, fill = Fishery)) +
+  geom_col() +
+  scale_fill_manual(values = fishery_cols) +
+  theme_bw() +
+  theme(
+    legend.position = "bottom",
+    legend.title    = element_text(size = 8),
+    legend.text     = element_text(size = 8)
+  ) +
+  guides(fill = guide_legend(nrow = 1))
+
+shared_legend <- cowplot::get_legend(legend_plot)
+
+# ── Assemble ───────────────────────────────────────────────────────────────────
+# Top row: CE (narrow) + Endangered (wider)
+top_row <- (ce_block | end_block) +
+  plot_layout(widths = c(1, 3.5))
+
+# Bottom row: Cetacean (wider) + Marine (narrow)
+bottom_row <- (cet_block | mar_block) +
+  plot_layout(widths = c(3, 1))
+
+full_fig <- top_row /
+            vuln_block /
+            migr_block /
+            bottom_row +
+  plot_layout(heights = c(1, 2, 2, 2)) &
+  theme(plot.background = element_rect(fill = "white", colour = NA))
+
+# ── Shared y-axis label ────────────────────────────────────────────────────────
+full_fig_labelled <-
+  wrap_elements(full_fig) +
+  labs(tag = "Cumulative non-target interactions") +
+  theme(
+    plot.tag.position = "left",
+    plot.tag          = element_text(angle = 90, size = 9, vjust = 0.5)
+  )
+
+# ── Add shared x label + legend below ─────────────────────────────────────────
+final <- full_fig_labelled /
+  wrap_elements(shared_legend) /
+  wrap_elements(grid::textGrob("Year", gp = grid::gpar(fontsize = 9))) +
+  plot_layout(heights = c(30, 1, 1))
+
+final
+```
+
+```{r}
+# ── Combined species lists ─────────────────────────────────────────────────────
+# CE + Endangered: 6 species → exactly 2 rows × 3
+ce_end_sp <- c(
+  "Grey nurse shark",
+  "Australian sea lion",
+  "Leatherback turtle",
+  "Loggerhead turtle",
+  "Olive ridley turtle",
+  "Shy albatross"
+)
+
+# Vulnerable: 9 species → exactly 3 rows × 3
+vuln_sp <- c(
+  "Black-browed\r\nalbatross",
+  "Flatback turtle",
+  "Green turtle",
+  "Hawksbill turtle",
+  "Southern royal\r\nalbatross",
+  "Southern\r\nelephant seal",
+  "Wandering\r\nalbatross",
+  "Whale shark",
+  "White shark"
+)
+
+# Migratory: 9 species → exactly 3 rows × 3
+migr_sp <- c(
+  "Flesh-footed\r\nshearwater",
+  "Longfin mako",
+  "Narrow sawfish",
+  "Porbeagle",
+  "Short-tailed\r\nshearwater",
+  "Shortfin mako",
+  "Unidentified ray",
+  "White-chinned\r\npetrel",
+  "Wilson's\r\n storm-petrel"
+)
+
+# Cetacean + Marine: 8 species → 2 rows × 3 (+ 1 spacer)
+cet_mar_sp <- c(
+  "Bottlenose dolphin",
+  "Common dolphin",
+  "False killer whale",
+  "Humpback whale",
+  "Long-finned\r\npilot whale",
+  "Short-finned\r\npilot whale",
+  "Antarctic petrel",
+  "Cape petrel"
+)
+
+# ── Build each group ───────────────────────────────────────────────────────────
+ce_end_wrap  <- build_group(ce_end_sp,  NTI_sum, fishery_cols, y_scales, ncols = 3)
+vuln_wrap    <- build_group(vuln_sp,    NTI_sum, fishery_cols, y_scales, ncols = 3)
+migr_wrap    <- build_group(migr_sp,    NTI_sum, fishery_cols, y_scales, ncols = 3)
+cet_mar_wrap <- build_group(cet_mar_sp, NTI_sum, fishery_cols, y_scales, ncols = 3)
+
+# ── Shading ────────────────────────────────────────────────────────────────────
+# CE + Endangered gets a blended label; Cetacean + Marine likewise
+ce_end_block  <- shade(ce_end_wrap,  "A   Critically Endangered & Endangered", "#F5C6CB")
+vuln_block    <- shade(vuln_wrap,    "C   Vulnerable",                         "#FFF9C4")
+migr_block    <- shade(migr_wrap,    "D   Migratory",                          "#D4EDDA")
+cet_mar_block <- shade(cet_mar_wrap, "B   Cetacean & Marine",                  "#D6EAF8")
+
+# ── Assemble ───────────────────────────────────────────────────────────────────
+# Left:  CE+End (2 rows) / Cet+Mar (2 rows)  → heights c(2, 2) — equal
+# Right: Vulnerable (3 rows) / Migratory (3 rows) → heights c(3, 3) — equal
+# Both columns sum to the same total so rows align
+
+left_col  <- ce_end_block  / migr_block +
+  plot_layout(heights = c(1, 1.5))   # equal: 2 rows each
+
+right_col <- vuln_block    / cet_mar_block +
+  plot_layout(heights = c(1.5, 1))   # equal: 3 rows each
+
+full_fig <- (left_col | right_col) &
+  theme(plot.background = element_rect(fill = "white", colour = NA))
+
+# ── Shared y-axis label ────────────────────────────────────────────────────────
+full_fig_labelled <-
+  wrap_elements(full_fig) +
+  labs(tag = "Cumulative non-target interactions") +
+  theme(
+    plot.tag.position = "left",
+    plot.tag          = element_text(angle = 90, size = 9, vjust = 0.5)
+  )
+
+# ── Legend + x label below ────────────────────────────────────────────────────
+final <- full_fig_labelled /
+  wrap_elements(shared_legend) /
+  wrap_elements(grid::textGrob("Year", gp = grid::gpar(fontsize = 9))) +
+  plot_layout(heights = c(30, 1, 1))
+
+final
+```
+
+```{r}
+# ── Build each group ──────────────────────────────────────────────────────────
+# CE:   1 sp → 1 row    (+ 4 spacers)
+# End:  5 sp → 1 row    (no spacers)
+# Vuln: 9 sp → 2 rows   (+ 1 spacer)
+# Migr: 9 sp → 2 rows   (+ 1 spacer)
+# Cet:  6 sp → 2 rows   (+ 4 spacers)
+# Mar:  2 sp → 1 row    (+ 3 spacers)
+
+ce_wrap   <- build_group(ce_sp,   NTI_sum, fishery_cols, y_scales, ncols = 5)
+end_wrap  <- build_group(end_sp,  NTI_sum, fishery_cols, y_scales, ncols = 5)
+vuln_wrap <- build_group(vuln_sp, NTI_sum, fishery_cols, y_scales, ncols = 5)
+migr_wrap <- build_group(migr_sp, NTI_sum, fishery_cols, y_scales, ncols = 5)
+cet_wrap  <- build_group(cet_sp,  NTI_sum, fishery_cols, y_scales, ncols = 5)
+mar_wrap  <- build_group(mar_sp,  NTI_sum, fishery_cols, y_scales, ncols = 5)
+
+# ── Shading (unchanged) ───────────────────────────────────────────────────────
+ce_block   <- shade(ce_wrap,   "A   Critically Endangered", "#F5C6CB")
+end_block  <- shade(end_wrap,  "B   Endangered",            "#FAE5C7")
+vuln_block <- shade(vuln_wrap, "C   Vulnerable",            "#FFF9C4")
+migr_block <- shade(migr_wrap, "D   Migratory",             "#D4EDDA")
+cet_block  <- shade(cet_wrap,  "E   Cetacean",              "#D6EAF8")
+mar_block  <- shade(mar_wrap,  "F   Marine",                "#E8DAEF")
+
+# ── Assemble ──────────────────────────────────────────────────────────────────
+# Heights proportional to rows per group:
+# CE=1, End=1, Vuln=2, Migr=2, Cet=2, Mar=1  → c(1,1,2,2,2,1)
+full_fig <- ce_block /
+            end_block /
+            vuln_block /
+            migr_block /
+            cet_block /
+            mar_block +
+  plot_layout(heights = c(1, 1, 2, 2, 2, 1)) &
+  theme(plot.background = element_rect(fill = "white", colour = NA))
+
+# ── Shared y-axis label (unchanged) ───────────────────────────────────────────
+full_fig_labelled <-
+  wrap_elements(full_fig) +
+  labs(tag = "Cumulative non-target interactions") +
+  theme(
+    plot.tag.position = "left",
+    plot.tag          = element_text(angle = 90, size = 9, vjust = 0.5)
+  )
+
+# ── Add shared x label + legend below (unchanged) ─────────────────────────────
+final <- full_fig_labelled /
+  wrap_elements(shared_legend) /
+  wrap_elements(grid::textGrob("Year", gp = grid::gpar(fontsize = 9))) +
+  plot_layout(heights = c(30, 1, 1))
+
+final
+```
+
 
 # Include all species, not just cumulative
 
@@ -1594,7 +3005,7 @@ NTI_SPRAT |>
 Fig.3 <- NTI_SPRAT %>% 
   filter(Common_name %in% c("Unidentified sawfish", "Unidentified turtle", "Unidentified fur seal\nor sea lion", "Unidentified fur seal\nor sea lion", "Unidentified fur seal\r\nor sea lion", "Unidentified pinniped",
                             "Unidentified shark", #exclude because only one
-                            "Unidentified Cetacean", "Unidentified bird", "Unidentified dolphin", "Unidentified seasnake", "Unidentified seahorse\nor pipefish", "Unidentified seahorse\r\nor pipefish")) %>% 
+                            "Unidentified Cetacean", "Unidentified bird", "Unidentified dolphin", "Unidentified seasnake", "Unidentified seahorse\nor pipefish", "Unidentified seahorse\r\nor pipefish", "Unidentified ray")) %>% 
   group_by(Common_name, Year, Fishery) %>% 
   summarise(sum_total = sum(Individuals)) %>%
   filter(Year > 2017) |> 
