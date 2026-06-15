@@ -1140,18 +1140,20 @@ ggsave(filename = "Figure2_long.pdf",
 ```{r}
 library(patchwork)
 library(tidyverse)
+library(cowplot)
+
 # ── Step 1: recode raw data first ─────────────────────────────────────────────
 name_fix <- c(
-  "Black-browed\r\nalbatross"           = "Black-browed albatross",
-  "Southern royal\r\nalbatross"         = "Southern royal albatross",
-  "Southern\r\nelephant seal"           = "Southern elephant seal",
-  "Wandering\r\nalbatross"              = "Wandering albatross",
-  "Flesh-footed\r\nshearwater"          = "Flesh-footed shearwater",
-  "Short-tailed\r\nshearwater"          = "Short-tailed shearwater",
-  "White-chinned\r\npetrel"             = "White-chinned petrel",
-  "Wilson's\r\n storm-petrel"           = "Wilson's storm-petrel",
-  "Long-finned\r\npilot whale"          = "Long-finned pilot whale",
-  "Short-finned\r\npilot whale"         = "Short-finned pilot whale"
+  "Black-browed\r\nalbatross"      = "Black-browed albatross",
+  "Southern royal\r\nalbatross"    = "Southern royal albatross",
+  "Southern\r\nelephant seal"      = "Southern elephant seal",
+  "Wandering\r\nalbatross"         = "Wandering albatross",
+  "Flesh-footed\r\nshearwater"     = "Flesh-footed shearwater",
+  "Short-tailed\r\nshearwater"     = "Short-tailed shearwater",
+  "White-chinned\r\npetrel"        = "White-chinned petrel",
+  "Wilson's\r\n storm-petrel"      = "Wilson's storm-petrel",
+  "Long-finned\r\npilot whale"     = "Long-finned pilot whale",
+  "Short-finned\r\npilot whale"    = "Short-finned pilot whale"
 )
 
 NTI_SPRAT_clean <- NTI_SPRAT %>%
@@ -1170,100 +1172,12 @@ NTI_sum <- NTI_SPRAT_clean %>%
   filter(Year > 2017, Year < 2025,
          Common_name %in% sp_in_multiple_fishery) %>%
   group_by(Common_name, Year, Fishery, Listing_summary) %>%
-  summarise(Total = sum(Individuals), .groups = "drop")
+  summarise(Total = sum(Individuals), .groups = "drop") %>%
+  group_by(Common_name, Listing_summary, Fishery) %>%
+  complete(Year = c(2018, 2019, 2020, 2021, 2022, 2023, 2024),
+           fill = list(Total = 0)) %>%
+  ungroup()
 
-vuln_sp <- c(
-  "Black-browed albatross",
-  "Flatback turtle",
-  "Green turtle",
-  "Hawksbill turtle",
-  "Southern royal albatross",
-  "Southern elephant seal",
-  "Wandering albatross",
-  "Whale shark",
-  "White shark"
-)
-
-migr_sp <- c(
-  "Flesh-footed shearwater",
-  "Longfin mako",
-  "Narrow sawfish",
-  "Porbeagle",
-  "Short-tailed shearwater",
-  "Shortfin mako",
-  "White-chinned petrel",
-  "Wilson's storm-petrel"
-)
-
-cet_sp <- c(
-  "Bottlenose dolphin",
-  "Common dolphin",
-  "False killer whale",
-  "Humpback whale",
-  "Long-finned pilot whale",
-  "Short-finned pilot whale"
-)
-
-# ── Update y_scales keys to match ─────────────────────────────────────────────
-y_scales <- list(
-  # ── Critically Endangered ──
-  "Grey nurse shark"           = list(breaks = c(0, 1, 2, 3),      limits = c(0, 4)),
-  # ── Endangered ──
-  "Australian sea lion"        = list(breaks = c(0, 1),            limits = c(0, 1.2)),
-  "Leatherback turtle"         = list(breaks = c(0, 20, 40, 60),   limits = c(0, 75)),
-  "Loggerhead turtle"          = list(breaks = c(0, 10, 20, 30),   limits = c(0, 35)),
-  "Olive ridley turtle"        = list(breaks = c(0, 5, 10, 15),    limits = c(0, 20)),
-  "Shy albatross"              = list(breaks = c(0, 2, 4, 6, 8),   limits = c(0, 9)),
-  # ── Vulnerable ──
-  "Black-browed albatross"     = list(breaks = c(0, 2, 4),         limits = c(0, 5.5)),
-  "Flatback turtle"            = list(breaks = c(0, 10, 20, 30),   limits = c(0, 35)),
-  "Green turtle"               = list(breaks = c(0, 20, 40, 60),   limits = c(0, 80)),
-  "Hawksbill turtle"           = list(breaks = c(0, 5, 10),        limits = c(0, 13)),
-  "Southern royal albatross"   = list(breaks = c(0, 1),            limits = c(0, 1.2)),
-  "Southern elephant seal"     = list(breaks = c(0, 5, 10),        limits = c(0, 13)),
-  "Wandering albatross"        = list(breaks = c(0, 2, 4, 6),      limits = c(0, 7)),
-  "Whale shark"                = list(breaks = c(0, 1),            limits = c(0, 1.2)),
-  "White shark"                = list(breaks = c(0, 10, 20),       limits = c(0, 25)),
-  # ── Migratory ──
-  "Flesh-footed shearwater"    = list(breaks = c(0, 1),            limits = c(0, 1.2)),
-  "Longfin mako"               = list(breaks = c(0, 5, 10, 15),    limits = c(0, 22)),
-  "Narrow sawfish"             = list(breaks = c(0, 500, 1000),    limits = c(0, 1100)),
-  "Porbeagle"                  = list(breaks = c(0, 1),            limits = c(0, 1.2)),
-  "Short-tailed shearwater"    = list(breaks = c(0, 1),            limits = c(0, 1.2)),
-  "Shortfin mako"              = list(breaks = c(0, 1000, 2000),   limits = c(0, 2200)),
-  "White-chinned petrel"       = list(breaks = c(0, 5, 10),        limits = c(0, 13)),
-  "Wilson's storm-petrel"      = list(breaks = c(0, 2, 4),            limits = c(0, 6)),
-  # ── Cetacean ──
-  "Bottlenose dolphin"         = list(breaks = c(0, 3, 6),         limits = c(0, 8)),
-  "Common dolphin"             = list(breaks = c(0, 10, 20),       limits = c(0, 25)),
-  "False killer whale"         = list(breaks = c(0, 1, 2, 3, 4),   limits = c(0, 4.5)),
-  "Humpback whale"             = list(breaks = c(0, 1, 2, 3),      limits = c(0, 4)),
-  "Long-finned pilot whale"    = list(breaks = c(0, 2, 4, 6),      limits = c(0, 7)),
-  "Short-finned pilot whale"   = list(breaks = c(0, 2, 4, 6),      limits = c(0, 7)),
-  # ── Marine ──
-  "Antarctic petrel"           = list(breaks = c(0, 1, 2),         limits = c(0, 2.05)),
-  "Cape petrel"                = list(breaks = c(0, 1),            limits = c(0, 1.2))
-)
-
-sp_in_multiple_fishery <- NTI_sum %>%
-  distinct(Common_name, Fishery) %>%
-  count(Common_name) %>%
-  filter(n > 1) %>%
-  pull(Common_name)
-
-shade <- function(patch, label, fill_hex) {
-  patch +
-    plot_annotation(
-      title = label,
-      theme = theme(
-        plot.background = element_rect(fill      = fill_hex,
-                                       colour    = fill_hex,
-                                       linewidth = 2),
-        plot.title = element_text(size = 9, face = "bold",
-                                  margin = margin(4, 0, 2, 6))
-      )
-    )
-}
 # ── Species lists ─────────────────────────────────────────────────────────────
 ce_sp <- c("Grey nurse shark")
 
@@ -1312,26 +1226,92 @@ mar_sp <- c(
   "Cape petrel"
 )
 
-# ── build_group: fixed 6 rows, n columns ──────────────────────────────────────
-build_group <- function(species_vec, df, fishery_cols, y_scales,
-                         ncols = 1) {
-  nrows    <- 6
-  n_total  <- nrows * ncols
+# ── Y-scale lookup ─────────────────────────────────────────────────────────────
+y_scales <- list(
+  # ── Critically Endangered ──
+  "Grey nurse shark"           = list(breaks = c(0, 1, 2, 3),      limits = c(0, 4)),
+  # ── Endangered ──
+  "Australian sea lion"        = list(breaks = c(0, 1),            limits = c(0, 1.2)),
+  "Leatherback turtle"         = list(breaks = c(0, 20, 40, 60, 80),   limits = c(0, 85)),
+  "Loggerhead turtle"          = list(breaks = c(0, 10, 20, 30),   limits = c(0, 35)),
+  "Olive ridley turtle"        = list(breaks = c(0, 5, 10, 15),    limits = c(0, 20)),
+  "Shy albatross"              = list(breaks = c(0, 2, 4, 6, 8),   limits = c(0, 9)),
+  # ── Vulnerable ──
+  "Black-browed albatross"     = list(breaks = c(0, 2, 4),         limits = c(0, 5.5)),
+  "Flatback turtle"            = list(breaks = c(0, 10, 20, 30),   limits = c(0, 40)),
+  "Green turtle"               = list(breaks = c(0, 20, 40, 60, 80),   limits = c(0, 90)),
+  "Hawksbill turtle"           = list(breaks = c(0, 5, 10, 15),        limits = c(0, 20)),
+  "Southern royal albatross"   = list(breaks = c(0, 1),            limits = c(0, 1.2)),
+  "Southern elephant seal"     = list(breaks = c(0, 5, 10),        limits = c(0, 13)),
+  "Wandering albatross"        = list(breaks = c(0, 2, 4, 6),      limits = c(0, 7)),
+  "Whale shark"                = list(breaks = c(0, 1),            limits = c(0, 1.2)),
+  "White shark"                = list(breaks = c(0, 10, 20),       limits = c(0, 25)),
+  # ── Migratory ──
+  "Flesh-footed shearwater"    = list(breaks = c(0, 10, 20),            limits = c(0, 30)),
+  "Longfin mako"               = list(breaks = c(0, 5, 10, 15),    limits = c(0, 22)),
+  "Narrow sawfish"             = list(breaks = c(0, 500, 1000),    limits = c(0, 1100)),
+  "Porbeagle"                  = list(breaks = c(0, 25, 50),            limits = c(0, 60)),
+  "Short-tailed shearwater"    = list(breaks = c(0, 5, 10, 15),            limits = c(0, 20)),
+  "Shortfin mako"              = list(breaks = c(0, 500, 1000, 1500, 2000),   limits = c(0, 2500)),
+  "White-chinned petrel"       = list(breaks = c(0, 5, 10, 15),        limits = c(0, 20)),
+  "Wilson's storm-petrel"      = list(breaks = c(0, 2, 4),         limits = c(0, 6)),
+  # ── Cetacean ──
+  "Bottlenose dolphin"         = list(breaks = c(0, 5, 10),         limits = c(0, 11)),
+  "Common dolphin"             = list(breaks = c(0, 10, 20, 30),       limits = c(0, 35)),
+  "False killer whale"         = list(breaks = c(0, 1, 2, 3, 4),   limits = c(0, 4.5)),
+  "Humpback whale"             = list(breaks = c(0, 1, 2, 3),      limits = c(0, 4)),
+  "Long-finned pilot whale"    = list(breaks = c(0, 2, 4, 6),      limits = c(0, 7)),
+  "Short-finned pilot whale"   = list(breaks = c(0, 2, 4, 6),      limits = c(0, 7)),
+  # ── Marine ──
+  "Antarctic petrel"           = list(breaks = c(0, 1, 2),         limits = c(0, 2.05)),
+  "Cape petrel"                = list(breaks = c(0, 1),            limits = c(0, 1.2))
+)
+
+make_sp_plot <- function(df, species, fishery_cols,
+                          y_breaks    = waiver(),
+                          y_limits    = NULL,
+                          show_x_text = FALSE) {
+  df %>%
+    filter(Common_name == species) %>%
+    ggplot(aes(x = Year, y = Total, fill = Fishery)) +
+    geom_col() +
+    scale_x_continuous(
+      breaks = c(2018, 2020, 2022, 2024),
+      labels = c(2018, 2020, 2022, 2024)
+    ) +
+    scale_y_continuous(breaks = y_breaks) +
+    coord_cartesian(
+      xlim = c(2017.4, 2025.0),
+      ylim = y_limits
+    ) +
+    scale_fill_manual(values = fishery_cols, drop = FALSE) +
+    ggtitle(species) +
+    labs(x = NULL, y = NULL) +
+    theme_bw() +
+    theme(
+      plot.title          = element_text(size = 7, hjust = 0.5),
+      text                = element_text(size = 7),
+      panel.grid.major.x  = element_blank(),
+      panel.grid.minor    = element_blank(),
+      legend.position     = "none",
+      plot.background     = element_rect(fill = "transparent", colour = NA),
+      plot.margin         = margin(2, 2, 2, 2),
+      axis.text.x  = if (show_x_text) element_text(size = 6) else element_blank(),
+      axis.ticks.x = if (show_x_text) element_line()         else element_blank(),
+      axis.text.y  = element_text(size = 6),
+      axis.ticks.y = element_line()
+    )
+}
+
+# ── build_row: one classification per row, padded to ncols = 9 ───────────────
+# is_last_row controls whether x axis labels show
+build_row <- function(species_vec, df, fishery_cols, y_scales,
+                       ncols = 9, is_last_row = FALSE) {
   nsp      <- length(species_vec)
-  n_blanks <- n_total - nsp
+  n_blanks <- ncols - nsp
 
   plots <- lapply(seq_along(species_vec), function(i) {
-    sp    <- species_vec[i]
-    # which column this species is in
-    col_i <- ceiling(i / nrows)
-    # row position within its column
-    row_i <- ((i - 1) %% nrows) + 1
-
-    # last real species in each column
-    last_in_col <- sapply(seq_len(ncols), function(c) min(c * nrows, nsp))
-
-    # show x if row 6 OR if this is the last real species in its column
-    is_bottom <- (row_i == nrows) | (i %in% last_in_col)
+    sp <- species_vec[i]
 
     ys <- if (!is.null(y_scales[[sp]])) y_scales[[sp]] else
       list(breaks = waiver(), limits = NULL)
@@ -1339,24 +1319,45 @@ build_group <- function(species_vec, df, fishery_cols, y_scales,
     make_sp_plot(df, sp, fishery_cols,
                   y_breaks    = ys$breaks,
                   y_limits    = ys$limits,
-                  show_x_text = is_bottom)
+                  show_x_text = is_last_row)   # all panels in last row get x labels
   })
 
+  # pad with spacers on the right
   if (n_blanks > 0) {
     plots <- c(plots, rep(list(plot_spacer()), n_blanks))
   }
 
-  wrap_plots(plots, nrow = nrows, ncol = ncols)
+  wrap_plots(plots, nrow = 1, ncol = ncols)
 }
 
-# ── Rebuild all groups ────────────────────────────────────────────────────────
-ce_wrap   <- build_group(ce_sp,   NTI_sum, fishery_cols_ss, y_scales, ncols = 1)
-end_wrap  <- build_group(end_sp,  NTI_sum, fishery_cols_ss, y_scales, ncols = 1)
-vuln_wrap <- build_group(vuln_sp, NTI_sum, fishery_cols_ss, y_scales, ncols = 2)
-migr_wrap <- build_group(migr_sp, NTI_sum, fishery_cols_ss, y_scales, ncols = 2)
-cet_wrap  <- build_group(cet_sp,  NTI_sum, fishery_cols_ss, y_scales, ncols = 1)
-mar_wrap  <- build_group(mar_sp,  NTI_sum, fishery_cols_ss, y_scales, ncols = 1)
+# ── shade: background colour + group label ────────────────────────────────────
+shade <- function(patch, label, fill_hex) {
+  patch +
+    plot_annotation(
+      title = label,
+      theme = theme(
+        plot.background = element_rect(fill   = fill_hex,
+                                       colour = fill_hex),
+        plot.margin = margin(4, 4, 4, 4),
+        plot.title  = element_text(size = 9, face = "bold",
+                                   margin = margin(4, 0, 2, 6))
+      )
+    )
+}
 
+# ── Build each row ────────────────────────────────────────────────────────────
+ce_wrap   <- build_row(ce_sp,   NTI_sum, fishery_cols_ss, y_scales,
+                        ncols = 9, is_last_row = FALSE)
+end_wrap  <- build_row(end_sp,  NTI_sum, fishery_cols_ss, y_scales,
+                        ncols = 9, is_last_row = FALSE)
+vuln_wrap <- build_row(vuln_sp, NTI_sum, fishery_cols_ss, y_scales,
+                        ncols = 9, is_last_row = FALSE)
+migr_wrap <- build_row(migr_sp, NTI_sum, fishery_cols_ss, y_scales,
+                        ncols = 9, is_last_row = FALSE)
+cet_wrap  <- build_row(cet_sp,  NTI_sum, fishery_cols_ss, y_scales,
+                        ncols = 9, is_last_row = FALSE)
+mar_wrap  <- build_row(mar_sp,  NTI_sum, fishery_cols_ss, y_scales,
+                        ncols = 9, is_last_row = TRUE)    # bottom row gets x labels
 
 # ── Apply shading ─────────────────────────────────────────────────────────────
 ce_block   <- shade(ce_wrap,   "A   Critically Endangered", "#F5C6CB")
@@ -1366,15 +1367,20 @@ migr_block <- shade(migr_wrap, "D   Migratory",             "#D4EDDA")
 cet_block  <- shade(cet_wrap,  "E   Cetacean",              "#D6EAF8")
 mar_block  <- shade(mar_wrap,  "F   Marine",                "#E8DAEF")
 
-# ── Assemble landscape: all groups side by side ───────────────────────────────
-# widths proportional to number of columns: 1,1,2,2,1,1
-full_fig <- (ce_block | end_block | vuln_block | migr_block | cet_block | mar_block) +
-  plot_layout(widths = c(1, 1, 2, 2, 1, 1))
+# ── Stack all rows vertically ─────────────────────────────────────────────────
+full_fig <- ce_block  /
+            end_block  /
+            vuln_block /
+            migr_block /
+            cet_block  /
+            mar_block  +
+  plot_layout(heights = c(1, 1, 1, 1, 1, 1)) &
+  theme(plot.background = element_rect(fill = "white", colour = NA))
 
 # ── Shared y-axis label ───────────────────────────────────────────────────────
 full_fig_labelled <-
   wrap_elements(full_fig) +
-  labs(tag = "Cumulative non-target interactions") +
+  labs(tag = "\nCumulative non-target interactions") +
   theme(
     plot.tag.position = "left",
     plot.tag          = element_text(angle = 90, size = 9, vjust = 0.5)
@@ -1395,7 +1401,7 @@ legend_plot <- NTI_sum %>%
 
 shared_legend <- cowplot::get_legend(legend_plot)
 
-# ── Final assembly with legend below and x label ──────────────────────────────
+# ── Final assembly ────────────────────────────────────────────────────────────
 final <- full_fig_labelled /
   wrap_elements(shared_legend) /
   wrap_elements(grid::textGrob("Year", gp = grid::gpar(fontsize = 9))) +
@@ -1405,7 +1411,7 @@ final
 
 # ── Save landscape ────────────────────────────────────────────────────────────
 ggsave(filename = "Figure2_landscape.pdf",
-       plot = final, width = 270, height = 189, unit = "mm")
+       plot = final, width = 277, height = 180, unit = "mm")
 ```
 
 
