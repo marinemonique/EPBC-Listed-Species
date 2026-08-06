@@ -29,6 +29,8 @@ Non_Target_Interactions_MWHITE <- Non_Target_Interactions_MWHITE |> mutate(
       TRUE ~ Fishery_Seasnake
     )
   )
+Non_Target_Interactions_MWHITE <- Non_Target_Interactions_MWHITE |>
+  mutate(Fishery = if_else(Fishery == "TST", "TSTF", Fishery))
   
 Non_Target_Interactions_MWHITE |> 
   group_by(Fishery_Seasnake) |> 
@@ -56,6 +58,7 @@ Non_Target_Interactions_MWHITE <- Non_Target_Interactions_MWHITE |>
     )
   )
 
+
 ```
 
 
@@ -82,6 +85,7 @@ fishery_cols <- c(
   SPF    = "lightpink3",
   HIMIF  = "turquoise3",
   TST    = "#415e48",
+  TSTF = "#415e48",
   MITF   = "purple3",
   Other = "darkorange2"
 )
@@ -96,6 +100,7 @@ fishery_cols_ss <- c(
   SPF    = "lightpink3",
   HIMIF  = "turquoise3",
   TST    = "#415e48",
+  TSTF = "#415e48",
   MITF   = "purple3",
   Other = "darkorange2"
 )
@@ -239,6 +244,8 @@ mutate(
 
 #write.csv(NTI_SPRAT, file = "NTI_SPRAT.csv")
 NTI_SPRAT <- read_csv("NTI_SPRAT.csv")
+NTI_SPRAT <- NTI_SPRAT |>
+  mutate(Fishery = if_else(Fishery == "TST", "TSTF", Fishery))
 ```
 
 ```{r}
@@ -469,8 +476,6 @@ NTI_SPRAT |>
   summarise(
     Sharks = sum(Individuals)
   )
-
-
 ```
 
 ```{r}
@@ -690,7 +695,7 @@ figure_1 <- Non_Target_Interactions_MWHITE %>%
   scale_x_continuous(breaks = seq(2012, 2026, by = 2)) +
   theme_bw() +
   scale_colour_manual(values = fishery_cols_ss) +
-  scale_linetype_manual(values = c( "solid", "solid",  "solid", "solid", "solid", "solid", "solid", "solid", "solid", "dashed"
+  scale_linetype_manual(values = c( "solid", "solid",  "solid", "solid", "solid", "solid", "solid", "solid", "solid", "dotted"
   )) +
   labs(
     y = "Non-target interactions",
@@ -855,6 +860,226 @@ ggsave(filename = "Figure 1.png",
        plot =  Figure_1_complete,
        units = "mm", 
        height = 135,
+       width = 169)
+```
+
+
+## Figure 1
+```{r}
+Non_Target_Interactions_MWHITE <- Non_Target_Interactions_MWHITE |> 
+  mutate(
+    Fishery = factor(
+      Fishery,
+      levels = c(
+        "ETBF",
+        "NPF",
+        "SESSF",
+        "WTBF",
+        "SPF",
+        "HIMIF",
+        "TSTF",
+        "MITF",
+        "Other"
+      )
+    )
+  )
+
+WO_Seasnake <- Non_Target_Interactions_MWHITE |> 
+  filter(Fishery_Seasnake == "NPF (excl.\nSeasnakes)", Year > 2017) |> 
+  group_by(Year) %>% 
+  summarise("Total" = sum(Individuals))
+
+figure_1 <- Non_Target_Interactions_MWHITE %>%
+  filter(Year > 2017) |> 
+  group_by(Year, Fishery) %>% 
+  summarise(Total = sum(Individuals), .groups = "drop") |> 
+  ggplot(aes(
+    x = Year,
+    y = Total,
+    colour = Fishery,
+    linetype = Fishery
+    )) +
+  geom_point(size = 2) +
+  geom_line(linewidth = 0.9) +
+  scale_y_continuous(breaks = seq(0, 16000, by = 2000)) +
+  scale_x_continuous(breaks = c(2018, 2021, 2024)) +
+  theme_bw() +
+  scale_colour_manual(values = fishery_cols_ss) +
+  scale_linetype_manual(values = c("solid", "solid", "solid", "solid", "solid", "solid", "solid", "solid", "solid", "dotted")) +
+  labs(
+    y = "Non-target interactions",
+    colour = "Fishery",
+    linetype = "Fishery"
+  ) +
+  theme(
+    title = element_text(size = 13),
+    text = element_text(size = 13),
+    panel.grid.major.x = element_blank(),
+    panel.grid.minor = element_blank(),
+    legend.position = "bottom"
+  ) +
+  geom_point(
+    data = WO_Seasnake,
+    aes(x = Year, y = Total, colour = "NPF (excl.\nSeasnakes)"),
+    inherit.aes = FALSE,
+    size = 2
+  ) +
+  geom_line(
+    data = WO_Seasnake,
+    aes(x = Year, y = Total, colour = "NPF (excl.\nSeasnakes)", linetype = "NPF (excl.\nSeasnakes)"),
+    inherit.aes = FALSE,
+    linewidth = 0.9
+  ) +
+  guides(
+    colour = guide_legend(ncol = 4, byrow = TRUE),
+    linetype = guide_legend(ncol = 4, byrow = TRUE)
+  )
+
+figure_1
+
+Figure1b <- NTI_SPRAT %>% 
+  filter(Listing_summary != "NA",
+         Listing_summary != "No Information on SPRAT database",
+         Listing_summary != "State Listed Rare",
+         Listing_summary != "State Listed Vulnerable",
+         Listing_summary != "State Listed Endangered",
+         Year > 2017,
+         Year < 2025) |> 
+  group_by(Year, Fishery, Listing_summary) %>% 
+  summarise("Total"= sum(Individuals), .groups = "drop") %>% 
+ggplot(aes(x = Year, y = Total, fill = Fishery, group = Listing_summary)) +
+  geom_col() +
+  scale_x_continuous(breaks = c(2018, 2021, 2024)) +
+  theme_bw() +
+  scale_fill_manual(values = fishery_cols) +
+  facet_wrap(~Listing_summary, ncol = 2, scale = "free_y",
+             labeller = labeller(Listing_summary = label_wrap_gen(width = 15))) +
+  labs(y = "Cumulative non-target interactions") +
+  theme(
+    title = element_text(size = 13),
+    text = element_text(size = 13),
+    strip.text = element_text(size = 10),
+    legend.title = element_blank(),
+    panel.grid.major.x = element_blank(),
+    panel.grid.minor = element_blank(),
+    legend.position = "bottom"
+  ) +
+  guides(
+     fill = guide_legend(ncol = 3, byrow = TRUE)
+   )
+
+Figure1b
+
+library(patchwork)
+
+Figure_1_complete <- figure_1 + Figure1b +
+  plot_annotation(tag_levels = "A") +
+  plot_layout(ncol = 2, widths = c(1.25, 1), guides = "collect") &
+  theme(legend.position = "bottom")
+
+Figure_1_complete
+
+ggsave(filename = "Figure 1.png",
+       plot = Figure_1_complete,
+       units = "mm",
+       height = 180,
+       width = 200)
+```
+
+```{r}
+figure_1 <- Non_Target_Interactions_MWHITE %>%
+  filter(Year > 2017) |> 
+  group_by(Year, Fishery) %>% 
+  summarise(Total = sum(Individuals), .groups = "drop") |> 
+  ggplot(aes(
+    x = Year,
+    y = Total,
+    colour = Fishery,
+    linetype = Fishery
+    )) +
+  geom_point(size = 2) +
+  geom_line(linewidth = 0.9) +
+  scale_y_continuous(breaks = seq(0, 16000, by = 2000)) +
+  scale_x_continuous(breaks = c(2018, 2021, 2024)) +
+  theme_bw() +
+  scale_colour_manual(values = fishery_cols_ss) +
+  scale_linetype_manual(values = c("solid", "solid", "solid", "solid", "solid", "solid", "solid", "solid", "solid", "dotted")) +
+  labs(
+    y = "Non-target interactions",
+    colour = "Fishery",
+    linetype = "Fishery"
+  ) +
+  theme(
+    title = element_text(size = 13),
+    text = element_text(size = 13),
+    panel.grid.major.x = element_blank(),
+    panel.grid.minor = element_blank(),
+    legend.position = "bottom"
+  ) +
+  geom_point(
+    data = WO_Seasnake,
+    aes(x = Year, y = Total, colour = "NPF (excl.\nSeasnakes)"),
+    inherit.aes = FALSE,
+    size = 2
+  ) +
+  geom_line(
+    data = WO_Seasnake,
+    aes(x = Year, y = Total, colour = "NPF (excl.\nSeasnakes)", linetype = "NPF (excl.\nSeasnakes)"),
+    inherit.aes = FALSE,
+    linewidth = 0.9
+  ) +
+  guides(
+    colour = guide_legend(nrow = 2, byrow = TRUE),
+    linetype = guide_legend(nrow = 2, byrow = TRUE)
+  )
+
+figure_1
+
+Figure1b <- NTI_SPRAT %>% 
+  filter(Listing_summary != "NA",
+         Listing_summary != "No Information on SPRAT database",
+         Listing_summary != "State Listed Rare",
+         Listing_summary != "State Listed Vulnerable",
+         Listing_summary != "State Listed Endangered",
+         Year > 2017,
+         Year < 2025) |> 
+  group_by(Year, Fishery, Listing_summary) %>% 
+  summarise("Total"= sum(Individuals), .groups = "drop") %>% 
+ggplot(aes(x = Year, y = Total, fill = Fishery, group = Listing_summary)) +
+  geom_col() +
+  scale_x_continuous(breaks = c(2018, 2021, 2024)) +
+  theme_bw() +
+  scale_fill_manual(values = fishery_cols) +
+  facet_wrap(~Listing_summary, ncol = 4, scale = "free_y",
+             labeller = labeller(Listing_summary = label_wrap_gen(width = 15))) +
+  labs(y = "Cumulative non-target interactions") +
+  theme(
+    title = element_text(size = 13),
+    text = element_text(size = 13),
+    strip.text = element_text(size = 10),
+    panel.grid.major.x = element_blank(),
+    panel.grid.minor = element_blank(),
+    legend.position = "bottom"
+  ) +
+  guides(
+     fill = guide_legend(nrow = 2, byrow = TRUE)
+   )
+
+Figure1b
+
+library(patchwork)
+
+Figure_1_complete <- figure_1 / Figure1b +
+  plot_annotation(tag_levels = "A") 
+  # plot_layout(ncol = 1, guides = "collect") &
+  # theme(legend.position = "bottom")
+
+Figure_1_complete
+
+ggsave(filename = "Figure 1.png",
+       plot = Figure_1_complete,
+       units = "mm",
+       height = 200,   # taller now that panels stack vertically — adjust as needed
        width = 169)
 ```
 
@@ -1064,17 +1289,38 @@ y_scales <- list(
   "Cape petrel"                = list(breaks = c(0, 1),            limits = c(0, 1.2))
 )
 
+# ── Manual line breaks for species titles that need to wrap ──────────────────
+title_breaks <- c(
+  "Australian sea lion"       = "Australian\nsea lion",
+  "Black-browed albatross"    = "Black-browed\nalbatross",
+  "Southern royal albatross"  = "Southern royal\nalbatross",
+  "Southern elephant seal"    = "Southern elephant\nseal",
+  "Wandering albatross"       = "Wandering\nalbatross",
+  "Flesh-footed shearwater"   = "Flesh-footed\nshearwater",
+  "Short-tailed shearwater"   = "Short-tailed\nshearwater",
+  "White-chinned petrel"      = "White-chinned\npetrel",
+  "Wilson's storm-petrel"     = "Wilson's\nstorm-petrel",
+  "Long-finned pilot whale"   = "Long-finned\npilot whale",
+  "Short-finned pilot whale"  = "Short-finned\npilot whale",
+  "Bottlenose dolphin"        = "Bottlenose\ndolphin",
+  "False killer whale"        = "False killer\nwhale",
+  "Olive ridley turtle"       = "Olive ridley\nturtle"
+)
+
 make_sp_plot <- function(df, species, fishery_cols,
                           y_breaks    = waiver(),
                           y_limits    = NULL,
                           show_x_text = FALSE) {
+
+  title_text <- if (species %in% names(title_breaks)) title_breaks[[species]] else species
+
   df %>%
     filter(Common_name == species) %>%
     ggplot(aes(x = Year, y = Total, fill = Fishery)) +
     geom_col() +
     scale_x_continuous(
-      breaks = c(2018, 2020, 2022, 2024),
-      labels = c(2018, 2020, 2022, 2024)
+      breaks = c(2018, 2021, 2024),
+      labels = c(2018, 2021, 2024)
     ) +
     scale_y_continuous(breaks = y_breaks) +
     coord_cartesian(
@@ -1082,23 +1328,60 @@ make_sp_plot <- function(df, species, fishery_cols,
       ylim = y_limits
     ) +
     scale_fill_manual(values = fishery_cols, drop = FALSE) +
-    ggtitle(species) +
+    ggtitle(title_text) +
     labs(x = NULL, y = NULL) +
     theme_bw() +
     theme(
-      plot.title          = element_text(size = 7, hjust = 0.5),
-      text                = element_text(size = 7),
+      plot.title          = element_text(size = 8, hjust = 0.5, lineheight = 0.9),
+      text                = element_text(size = 8),
       panel.grid.major.x  = element_blank(),
       panel.grid.minor    = element_blank(),
       legend.position     = "none",
       plot.background     = element_rect(fill = "transparent", colour = NA),
-      plot.margin         = margin(2, 2, 2, 2),
-      axis.text.x  = if (show_x_text) element_text(size = 6) else element_blank(),
+      plot.margin         = margin(2, 3, 2, 3),
+      axis.text.x  = if (show_x_text) element_text(size = 8) else element_blank(),
       axis.ticks.x = if (show_x_text) element_line()         else element_blank(),
-      axis.text.y  = element_text(size = 6),
+      axis.text.y  = element_text(size = 7),
       axis.ticks.y = element_line()
     )
 }
+
+# make_sp_plot <- function(df, species, fishery_cols,
+#                           y_breaks    = waiver(),
+#                           y_limits    = NULL,
+#                           show_x_text = FALSE,
+#                          title_width = 16) {
+#   df %>%
+#     filter(Common_name == species) %>%
+#     ggplot(aes(x = Year, y = Total, fill = Fishery)) +
+#     geom_col() +
+#     scale_x_continuous(
+#       breaks = c(2018, 2021, 2024),
+#       labels = c(2018, 2021, 2024)
+#     ) +
+#     scale_y_continuous(breaks = y_breaks) +
+#     coord_cartesian(
+#       xlim = c(2017.4, 2025.0),
+#       ylim = y_limits
+#     ) +
+#     scale_fill_manual(values = fishery_cols, drop = FALSE) +
+#     ggtitle(species) +
+#     labs(x = NULL, y = NULL) +
+#     theme_bw() +
+#     theme(
+#       plot.title          = element_text(size = 9, hjust = 0.5),
+#       text                = element_text(size = 8),
+#       panel.grid.major.x  = element_blank(),
+#       panel.grid.minor    = element_blank(),
+#       legend.position     = "none",
+#       plot.background     = element_rect(fill = "transparent", colour = NA),
+#       plot.margin         = margin(2, 2, 2, 2),
+#       axis.text.x  = if (show_x_text) element_text(size = 8) else element_blank(),
+#       axis.ticks.x = if (show_x_text) element_line()         else element_blank(),
+#       axis.text.y  = element_text(size = 7.5),
+#       axis.ticks.y = element_line()
+#     )
+# }
 
 # ── build_row: one classification per row, padded to ncols = 9 ───────────────
 # is_last_row controls whether x axis labels show
@@ -1651,7 +1934,7 @@ Fig.3 <- NTI_SPRAT %>%
 geom_col()+
   theme_bw()+
   labs(y= "Non-target interactions")+
-  facet_wrap(~Common_name, scales = "free_y", ncol=4)+
+  facet_wrap(~Common_name, scales = "free_y", ncol=3)+
   theme(text = element_text(size =8),
         title = element_text(size =8),
         panel.grid.minor =  element_blank(),
