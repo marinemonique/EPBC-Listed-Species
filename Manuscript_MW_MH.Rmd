@@ -1247,7 +1247,7 @@ geom_col()+
 
 # Supplementary Figures
 
-## S3. Elasmobranch plot (sawfish, shark, rays)
+## S5. Elasmobranch plot (sawfish, shark, rays)
 
 ```{r}
 Elasmobranch_Plot <- NTI_SPRAT %>% 
@@ -1286,7 +1286,7 @@ Elasmobranch_Plot
 ```
 
 
-## S4. Bird plot
+## S6. Bird plot
 
 ```{r fig.height=14, fig.width=10}
 Bird_plot <- NTI_SPRAT %>% 
@@ -1338,7 +1338,7 @@ geom_col()+
 Bird_plot
 ```
 
-## Seasnake plot
+## S7. Seasnake plot
 ```{r}
 Seasnake_Plot <- NTI_SPRAT %>% 
   filter(Group %in% c("Seasnake", "Seasnakes")) %>% 
@@ -1372,7 +1372,7 @@ Seasnake_Plot
 
 
 
-## Mammal Plot
+## S4.  Mammal Plot
 
 ```{r}
 Mammal_plot <- NTI_SPRAT %>% 
@@ -1493,7 +1493,7 @@ NTI_SPRAT |>
   summarise(n =n())
 ```
 
-
+# S2. 
 ```{r}
 Fig.3 <- NTI_SPRAT %>% 
   filter(Common_name %in% c("Unidentified sawfish", "Unidentified turtle", "Unidentified fur seal\nor sea lion", "Unidentified fur seal\nor sea lion", "Unidentified fur seal\r\nor sea lion", "Unidentified pinniped",
@@ -1652,10 +1652,37 @@ SF <- NTI_SPRAT |>
      fill = guide_legend(ncol = 1, byrow = TRUE)
    )
 
-ggsave("Shortfin.pdf",
+SF <- NTI_SPRAT |> 
+  filter(Common_name == "Shortfin mako") |> 
+  group_by(Year, Fate) |> 
+  summarise(
+    NTI = sum(Individuals)
+  ) |> 
+  ggplot(aes(x=Year, y=NTI, fill = Fate))+
+  geom_col(width = 0.6)+
+  scale_fill_manual(values = c("greenyellow",  "tomato3", "orange", "steelblue1"))+
+  theme_bw()+
+  theme(panel.grid.major.x = element_blank(),
+        panel.grid.minor = element_blank(),
+        text = element_text(size =10),
+        axis.text = element_text(size = 10),
+        title = element_text(size =10),
+        legend.position = "right"
+        )+
+  scale_x_continuous(
+    breaks = seq(2018, 2024, by = 3), 
+    labels = seq(2018, 2024, by = 3))+
+  labs(y= "Shortfin mako non-target\ninteractions",
+       fill = "Fate")+
+  guides(
+     fill = guide_legend(ncol = 1, byrow = TRUE)
+   )
+SF
+
+ggsave("Shortfin.png",
        plot = SF,
-       width = 189,
-       height = 75,
+       width = 125,
+       height = 90,
        unit = "mm")
 
 # Shortfin mako 2018-2020, versus 2022-2024
