@@ -73,6 +73,31 @@ fishery_cols_ss <- c(
   MITF   = "purple3",
   Other = "darkorange2"
 )
+
+NTI_SPRAT <- read_csv("NTI_SPRAT.csv")
+NTI_SPRAT <- NTI_SPRAT |> 
+mutate(
+    Fishery = factor(
+      Fishery,
+      levels = c(
+        "ETBF",
+        "NPF",
+        "SESSF",
+        "WTBF",
+        "SPF",
+        "HIMIF",
+        "TST",
+        "MITF",
+        "Other"
+      )))
+
+NTI_SPRAT <- NTI_SPRAT |>
+  mutate(Fishery = if_else(Fishery == "TST", "TSTF", Fishery),
+         Fishery_Seasnake = if_else(Fishery_Seasnake == "TST", "TSTF", Fishery_Seasnake))
+
+Non_Target_Interactions_MWHITE <- Non_Target_Interactions_MWHITE |> 
+  mutate(Fishery = if_else(Fishery == "TST", "TSTF", Fishery),
+         Fishery_Seasnake = if_else(Fishery_Seasnake == "TST", "TSTF", Fishery_Seasnake))
 ```
  
 
@@ -148,7 +173,7 @@ Non_Target_Interactions_MWHITE <- Non_Target_Interactions_MWHITE |>
   mutate(Fishery = if_else(Fishery == "TST", "TSTF", Fishery))
 ```
 
-```{r warning=FALSE}
+```{r warning=FALSE, include=FALSE, eval=FALSE}
 NTI_SPRAT <- read_excel("NTI_SPRAT.xlsx")
 NTI_SPRAT <- NTI_SPRAT %>%
   mutate(
@@ -249,32 +274,6 @@ NTI_SPRAT <- NTI_SPRAT %>%
 #write.csv(NTI_SPRAT, file = "NTI_SPRAT.csv")
 ```
 
-```{r}
-NTI_SPRAT <- read_csv("NTI_SPRAT.csv")
-NTI_SPRAT <- NTI_SPRAT |> 
-mutate(
-    Fishery = factor(
-      Fishery,
-      levels = c(
-        "ETBF",
-        "NPF",
-        "SESSF",
-        "WTBF",
-        "SPF",
-        "HIMIF",
-        "TST",
-        "MITF",
-        "Other"
-      )))
-
-NTI_SPRAT <- NTI_SPRAT |>
-  mutate(Fishery = if_else(Fishery == "TST", "TSTF", Fishery),
-         Fishery_Seasnake = if_else(Fishery_Seasnake == "TST", "TSTF", Fishery_Seasnake))
-
-Non_Target_Interactions_MWHITE <- Non_Target_Interactions_MWHITE |> 
-  mutate(Fishery = if_else(Fishery == "TST", "TSTF", Fishery),
-         Fishery_Seasnake = if_else(Fishery_Seasnake == "TST", "TSTF", Fishery_Seasnake))
-```
 
 ```{r}
 NTI_SPRAT |> distinct(Common_name)
@@ -1235,19 +1234,19 @@ Cetacean_Plot_all
 ```{r fig.height=12}
 Turtle_Plot <- NTI_SPRAT %>% 
   filter(Group == "Turtle") %>% 
-  group_by(Species, Year, Fishery) %>% 
+  group_by(Common_name, Year, Fishery) %>% 
   summarise(sum_total = sum(Individuals)) %>%
   filter(Year > 2017) |> 
   ggplot(aes(x=Year, y=sum_total, fill = Fishery))+
 geom_col()+
   theme_bw()+
-  theme(text = element_text(size = 10),
-        title = element_text(size = 10),
-        strip.text = element_text(size = 10),
+  theme(axis.text = element_text(size = 11),
+        axis.title = element_text(size = 11),
+        strip.text = element_text(size = 10.5),
         panel.grid.major.x = element_blank(),
                 panel.grid.minor = element_blank())+
-  labs(y= "Total Non-Target Interactions")+
-  facet_wrap(~Species, scales = "free_y", ncol=3, axes = "all")+
+  labs(y= "Annual Non-Target Interactions")+
+  facet_wrap(~Common_name, scales = "free_y", ncol=3, axes = "all")+
   scale_fill_manual(values = fishery_cols)+
   scale_x_continuous(
     breaks = seq(2018, 2024, by = 3),   # set breaks to go by 2 years
@@ -1308,15 +1307,10 @@ Bird_plot <- NTI_SPRAT %>%
   filter(Year > 2017) |> 
   ggplot(aes(x=Year, y=sum_total, fill = Fishery))+
 geom_col()+
-  theme(title = element_text(size = 8),
-        text = element_text(size = 8),
-        #axis.title.x = element_blank(),
-        panel.grid.major.x = element_blank(),
-                panel.grid.minor = element_blank())+
   theme_bw()+
-  theme(text = element_text(size = 10),
-        title = element_text(size = 10),
-        strip.text = element_text(size = 10),
+  theme(axis.text = element_text(size = 11),
+        axis.title = element_text(size = 11),
+        strip.text = element_text(size = 10.5),
         panel.grid.major.x = element_blank(),
         panel.grid.minor = element_blank()) +
   labs(y= "Annual Non-Target Interactions") +
@@ -1373,6 +1367,7 @@ geom_col()+
            labeller = labeller(Common_name = function(x) {
              recode(x,
                     "Bullers albatross" = "Buller's albatross",
+                    "Grey-headed albatross" = "Grey-headed\nalbatross"
                     )
            }))+
   # facet_wrap(~Common_name, scales = "free_y", ncol=3, axes = "all") +
@@ -1394,7 +1389,7 @@ geom_col()+
       Common_name == "Macaroni penguin" ~ scale_y_continuous(breaks = c(0,1), limits = c(0, 1.2)),
       Common_name == "Southern royal\r\nalbatross" ~ scale_y_continuous(breaks = c(0,1), limits = c(0, 1.2)),
       Common_name == "Black-browed\r\nalbatross" ~ scale_y_continuous(breaks = c(0,2,4,6), limits = c(0, 6)),
-      Common_name == "White-faced\nstorm-petrel" ~ scale_y_continuous(breaks = c(0,1), limits = c(0, 1.2))
+      Common_name == "White-faced\r\n storm-petrel" ~ scale_y_continuous(breaks = c(0,1), limits = c(0, 1.2))
       ))
     
 Bird_plot_landscape
@@ -1820,6 +1815,16 @@ Turtles <- NTI_SPRAT |>
      fill = guide_legend(ncol = 2, byrow = TRUE)
    )
 Turtles
+```
+
+## Supplementary table fate
+
+```{r}
+NTI_SPRAT |> group_by(Common_name, Fate) |> 
+  summarise(
+    indivs = sum(Individuals)
+  ) |> pivot_wider(names_from = "Fate", values_from = indivs) |> 
+  write.csv(file = "Mortality_fate.csv")
 ```
 
 
