@@ -725,7 +725,7 @@ figure_1 <- NTI_SPRAT %>%
         legend.title = element_text(size = 11),
     panel.grid.major.x = element_blank(),
     panel.grid.minor = element_blank(),
-    legend.position = "bottom") +
+    legend.position = "right") +
   geom_point(
     data = WO_Seasnake,
     aes(
@@ -741,8 +741,8 @@ figure_1 <- NTI_SPRAT %>%
       linetype = "NPF (excl.\nSeasnakes)"),
     inherit.aes = FALSE) +
   guides(
-    colour = guide_legend(ncol = 5, byrow = TRUE),
-    linetype = guide_legend(ncol = 5, byrow = TRUE))
+    colour = guide_legend(ncol = 1, byrow = TRUE),
+    linetype = guide_legend(ncol = 1, byrow = TRUE))
 
 figure_1
 ```
@@ -853,6 +853,7 @@ Figure1b
 This figure but reformat the legend in figure_1
 Figure 1b shows why in the next figure we only focus on endangered and vulnerable species,
 
+# Figure 1
 Going to reorder so migratory is below vulnerable in this plot.
 ```{r}
 Figure_1_complete <- ggarrange(figure_1, Figure1b, labels = c("A", "B"), ncol =1, heights = c(1.4, 1.1))
@@ -865,7 +866,7 @@ ggsave(filename = "Figure 1.png",
        height = 215,
        width = 169)
 
-ggsave(filename = "White_Hamman_Figure 1.PDF",
+ggsave(filename = "White_Hamann_Figure 1.PDF",
        plot =  Figure_1_complete,
        units = "mm", 
        height = 215,
