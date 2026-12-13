@@ -746,9 +746,43 @@ figure_1 <- NTI_SPRAT %>%
 
 figure_1
 ```
-
-
 This figure has the NPF non-target interactions that aren't seasnakes as the dashed line. 
+
+```{r}
+NTI_wo_NPF_fig1 <- NTI_SPRAT %>%
+  filter(Year > 2017) |> 
+  group_by(Year, Fishery) %>% 
+  summarise(Total = sum(Individuals), .groups = "drop") |> 
+  filter(Fishery != "NPF") |> 
+  ggplot(aes(
+    x = Year,
+    y = Total,
+    colour = Fishery,
+    linetype = Fishery)) +
+  geom_point() +
+  geom_line() +
+  scale_y_continuous(breaks = seq(0, 2500, by = 500)) +
+  scale_x_continuous(breaks = seq(2018, 2024, by = 3)) +
+  theme_bw() +
+  scale_colour_manual(values = fishery_cols_ss) +
+  scale_linetype_manual(values = c( "solid", "solid",  "solid", "solid", "solid", "solid", "solid", "solid", "solid")) +
+  labs(
+    y = "Non-target interactions",
+    colour = "Fishery",
+    linetype = "Fishery") +
+  theme(title = element_text(size = 11),
+        text = element_text(size = 11),
+        axis.text = element_text(size = 11),
+        legend.text = element_text(size = 11),
+        legend.title = element_text(size = 11),
+    panel.grid.major.x = element_blank(),
+    panel.grid.minor = element_blank(),
+    legend.position = "right")
+  ggsave(filename = "NTI_wo_NPF.pdf",
+         plot = NTI_wo_NPF_fig1)
+```
+
+
 
 
 
@@ -1650,7 +1684,8 @@ NTI_SPRAT |>
   summarise(
     total = sum(Individuals),
     n = n_distinct(Fishery)
-  ) 
+  )
+
 ```
 
 Perhaps if the animals are dead, we could take the time to actually identify them? 
@@ -1966,5 +2001,40 @@ Supp_Table<- NTI_SPRAT |>
   write.csv("Supplementary_Table_Listing.csv")
 ```
 
-# Total number of non-target interactions in each fate through time
+# Graphical Abstract Information
+Within a single year, which fisheries interacted with Loggerhead, Leatherback, Porbeagle
+```{r}
+NTI_SPRAT |> 
+  distinct(Common_name, Fishery, Listing_summary) |>
+  group_by(Common_name, Listing_summary) |> 
+  summarise(
+    n = n_distinct(Fishery)) |> 
+  filter(n > 1) |> arrange(desc(n))
+
+NTI_SPRAT |> 
+  distinct(Common_name, Fishery, Listing_summary) |>
+  group_by(Common_name, Listing_summary) |> 
+  summarise(
+    n = n_distinct(Fishery)) |> 
+  filter(n > 1,
+         Listing_summary == "Endangered") |> arrange(desc(n))
+
+NTI_SPRAT |> 
+  filter(Listing_summary == "Endangered") |> 
+  distinct(Fishery, Common_name)
+```
+
+Shortfin Makos
+```{r}
+
+```
+
+The ETBF
+```{r}
+NTI_SPRAT |>
+  group_by(Fishery, Group) |> 
+  summarise(
+    n = sum(Individuals)
+  )
+```
 
